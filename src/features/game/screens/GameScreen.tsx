@@ -1,5 +1,6 @@
+import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import { useCameraPermissions } from 'expo-camera';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ARTableView } from '@/features/ar';
@@ -7,30 +8,92 @@ import { BottomDrawer } from '@/shared/components/BottomDrawer';
 import { PermissionGate } from '@/shared/components/PermissionGate';
 import { useTheme } from '@/shared/hooks/useTheme';
 
+import ConnectionMessage from '../components/ConnectionMessage';
 import GameHeader from '../components/GameHeader';
 import PlayerFooter from '../components/PlayerFooter';
 import PlayerSeat from '../components/PlayerSeat';
 import PotDisplay from '../components/PotDisplay';
-import { MOCK_CURRENT_PLAYER, MOCK_GAME_INFO, MOCK_OPPONENTS, MOCK_PHASE, MOCK_POT } from '../constants/MOCK_GAME';
+import ReadyPanel from '../components/ReadyPanel';
+import ResultBanner from '../components/ResultBanner';
+import { useGameRoom } from '../hooks/useGameRoom';
+import { useGameView } from '../hooks/useGameView';
 import { useLeaveGameConfirmation } from '../hooks/useLeaveGameConfirmation';
+import { useSyncARBoard } from '../hooks/useSyncARBoard';
+import { useTurnCountdown } from '../hooks/useTurnCountdown';
 import { useTurnDrawer } from '../hooks/useTurnDrawer';
+import { useGameStore } from '../store/gameStore';
 
 const GameScreen = () => {
   const [permission, requestPermission] = useCameraPermissions();
   const { spacing } = useTheme();
-  const leaveGame = useLeaveGameConfirmation();
-  const [drawerOpen, setDrawerOpen] = useTurnDrawer(MOCK_CURRENT_PLAYER.isMyTurn);
+  const navigation = useNavigation();
+  const isFocused = useIsFocused();
+  // Sans roomId (écran affiché dans un onglet), on rejoint ou crée une room en attendant le lobby
+  const roomId = (useRoute().params as { roomId?: string } | undefined)?.roomId ?? '';
+
+  const commands = useGameRoom(roomId, isFocused);
+  const status = useGameStore((s) => s.status);
+  const error = useGameStore((s) => s.error);
+  const actionError = useGameStore((s) => s.actionError);
+  const ranking = useGameStore((s) => s.ranking);
+  const turnEndsAt = useGameStore((s) => s.snapshot?.turnEndsAt ?? 0);
+  const view = useGameView(useTurnCountdown(turnEndsAt));
+
+  const phase = view?.snapshot.phase;
+  const inProgress = phase !== undefined && phase !== 'waiting' && phase !== 'finished';
+  const leaveGame = useLeaveGameConfirmation(isFocused && inProgress);
+  const [drawerOpen, setDrawerOpen] = useTurnDrawer(phase === 'waiting' || Boolean(view?.currentPlayer?.isMyTurn));
+  useSyncARBoard(view?.snapshot.board ?? null);
+
+  // Fin de partie : le classement arrive par le message "gameOver"
+  useEffect(() => {
+    if (ranking && isFocused) {
+      navigation.navigate('App', {
+        screen: 'GameOver',
+        params: { roomId: useGameStore.getState().roomId ?? roomId },
+      });
+    }
+  }, [ranking, isFocused, navigation, roomId]);
 
   // Le pot se place juste au-dessus du panneau, et les messages de l'AR juste au-dessus du pot
   const [drawerHeight, setDrawerHeight] = useState(0);
   const [potHeight, setPotHeight] = useState(0);
   const potBottom = drawerHeight + spacing.sm;
 
-  const [leftOpponent, rightOpponent] = MOCK_OPPONENTS;
+  const [leftOpponent, rightOpponent] = view?.opponents ?? [];
+
+  const renderDrawerContent = () => {
+    if (status === 'error' || status === 'disconnected') {
+      return <ConnectionMessage message={error ?? 'Connexion à la partie perdue.'} onRetry={commands.retry} />;
+    }
+    if (!view) {
+      return <ConnectionMessage message="Connexion à la partie…" />;
+    }
+    if (view.snapshot.phase === 'waiting') {
+      return <ReadyPanel players={view.snapshot.players} me={view.me} onReady={commands.ready} />;
+    }
+    if (!view.currentPlayer) {
+      return null;
+    }
+    return (
+      <PlayerFooter
+        player={view.currentPlayer}
+        actionError={actionError}
+        onFold={commands.fold}
+        onCheck={commands.check}
+        onCall={commands.call}
+        onRaise={commands.raise}
+      />
+    );
+  };
 
   return (
     <View style={styles.container}>
-      <GameHeader title={MOCK_GAME_INFO.title} subtitle={MOCK_GAME_INFO.subtitle} onBack={leaveGame} />
+      <GameHeader
+        title={view?.info.title ?? 'Partie'}
+        subtitle={view?.info.subtitle ?? 'Connexion…'}
+        onBack={leaveGame}
+      />
       <PermissionGate
         permission={permission}
         onRequest={requestPermission}
@@ -52,15 +115,24 @@ const GameScreen = () => {
             {leftOpponent ? <PlayerSeat {...leftOpponent} /> : <View />}
             {rightOpponent ? <PlayerSeat {...rightOpponent} /> : <View />}
           </View>
-          <View
-            pointerEvents="box-none"
-            style={[styles.pot, { bottom: potBottom }]}
-            onLayout={(event) => setPotHeight(event.nativeEvent.layout.height)}
-          >
-            <PotDisplay amount={MOCK_POT} phase={MOCK_PHASE} />
-          </View>
+          {view && view.snapshot.phase !== 'waiting' ? (
+            <View
+              pointerEvents="box-none"
+              style={[
+                styles.pot,
+                {
+                  bottom: potBottom,
+                  gap: spacing.sm,
+                },
+              ]}
+              onLayout={(event) => setPotHeight(event.nativeEvent.layout.height)}
+            >
+              {view.lastResult ? <ResultBanner result={view.lastResult} players={view.snapshot.players} /> : null}
+              <PotDisplay amount={view.snapshot.pot} phase={view.snapshot.phase} />
+            </View>
+          ) : null}
           <BottomDrawer open={drawerOpen} onOpenChange={setDrawerOpen} onVisibleHeightChange={setDrawerHeight}>
-            <PlayerFooter player={MOCK_CURRENT_PLAYER} />
+            {renderDrawerContent()}
           </BottomDrawer>
         </View>
       </PermissionGate>
