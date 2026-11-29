@@ -5,4 +5,7 @@ export const PHASE_LABELS: Record<GamePhase, string> = {
   flop: 'FLOP',
   turn: 'TURN',
   river: 'RIVER',
+  waiting: 'EN ATTENTE',
+  showdown: 'ABATTAGE',
+  finished: 'TERMINÉE',
 };

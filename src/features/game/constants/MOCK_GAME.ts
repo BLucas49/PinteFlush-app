@@ -38,4 +38,10 @@ export const MOCK_CURRENT_PLAYER: CurrentPlayer = {
   hand: ['A_spades', 'Q_spades'],
   secondsLeft: 22,
   turnDuration: 30,
+  canCheck: false,
+  canRaise: true,
+  maxRaise: 2200,
+  raiseStep: 50,
+  isEliminated: false,
+  isInHand: true,
 };
