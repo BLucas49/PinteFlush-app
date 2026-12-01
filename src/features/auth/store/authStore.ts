@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import type { User } from '@/shared/types/user.types';
 
-import { type Credentials, fetchMe, login, logout } from '../services/authService';
+import { type Credentials, fetchMe, login, logout, register, type RegisterPayload } from '../services/authService';
 
 export type AuthStatus = 'loading' | 'unauthenticated' | 'authenticated';
 
@@ -13,6 +13,8 @@ interface AuthState {
   bootstrap: () => Promise<void>;
   /** Rejette avec une AppError si les identifiants sont refusés. */
   signIn: (credentials: Credentials) => Promise<void>;
+  /** Crée le compte puis ouvre la session. Rejette avec une AppError en cas d'échec. */
+  signUp: (payload: RegisterPayload) => Promise<void>;
   signOut: () => Promise<void>;
   /** Efface la session locale sans appeler le back (session expirée). */
   clearSession: () => void;
@@ -41,6 +43,13 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     set({
       status: 'authenticated',
       user,
+    });
+  },
+  signUp: async (payload) => {
+    await register(payload);
+    await get().signIn({
+      email: payload.email,
+      password: payload.password,
     });
   },
   signOut: async () => {
