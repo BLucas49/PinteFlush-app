@@ -1,5 +1,15 @@
-import { type Dispatch, type SetStateAction } from 'react';
-import { type KeyboardTypeOptions, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { type Dispatch, type Ref, type SetStateAction, useState } from 'react';
+import {
+  type KeyboardTypeOptions,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  type TextInputInstance,
+  type TextInputProps,
+  View,
+} from 'react-native';
 
 import { useTheme } from '@/shared/hooks/useTheme';
 
@@ -14,6 +24,11 @@ interface AppInputProps {
   autoComplete?: TextInputProps['autoComplete'];
   /** Message affiché sous le champ (bordure en rouge). */
   error?: string | null;
+  /** Permet de donner le focus au champ depuis le champ précédent. */
+  ref?: Ref<TextInputInstance>;
+  /** Touche « Entrée » du clavier : `next` pour passer au champ suivant, `done` pour valider. */
+  returnKeyType?: TextInputProps['returnKeyType'];
+  onSubmitEditing?: () => void;
 }
 
 export const AppInput = ({
@@ -26,8 +41,13 @@ export const AppInput = ({
   autoCapitalize,
   autoComplete,
   error,
+  ref,
+  returnKeyType,
+  onSubmitEditing,
 }: AppInputProps) => {
   const { colors, radii, spacing, typography } = useTheme();
+  // Un champ mot de passe est masqué par défaut, l'œil permet de l'afficher
+  const [hidden, setHidden] = useState(true);
   const inputStyle = [typography.body, styles.input, { color: colors.textPrimary }];
   const fieldStyle = [
     styles.field,
@@ -57,11 +77,31 @@ export const AppInput = ({
           placeholder={placeholder}
           placeholderTextColor={colors.border}
           keyboardType={keyboard}
-          secureTextEntry={secureTextEntry}
+          secureTextEntry={secureTextEntry && hidden}
           autoCapitalize={autoCapitalize}
           autoComplete={autoComplete}
           aria-invalid={!!error}
+          ref={ref}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          // Sur « Suivant », le clavier reste ouvert pendant que le focus passe au champ suivant
+          submitBehavior={returnKeyType === 'next' ? 'submit' : 'blurAndSubmit'}
         />
+        {secureTextEntry ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={hidden ? 'Afficher le mot de passe' : 'Masquer le mot de passe'}
+            hitSlop={8}
+            onPress={() => setHidden((value) => !value)}
+            style={{ paddingLeft: spacing.xs }}
+          >
+            <MaterialCommunityIcons
+              name={hidden ? 'eye-outline' : 'eye-off-outline'}
+              size={22}
+              color={colors.textSecondary}
+            />
+          </Pressable>
+        ) : null}
       </View>
       {error && (
         <Text

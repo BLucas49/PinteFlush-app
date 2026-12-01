@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 
+import { AppError, toAppError } from '@/shared/lib/errors';
 import type { User } from '@/shared/types/user.types';
 
-import { type Credentials, fetchMe, login, logout } from '../services/authService';
+import { type Credentials, fetchMe, login, logout, register, type RegisterInput } from '../services/authService';
 
 export type AuthStatus = 'loading' | 'unauthenticated' | 'authenticated';
 
@@ -13,6 +14,8 @@ interface AuthState {
   bootstrap: () => Promise<void>;
   /** Rejette avec une AppError si les identifiants sont refusés. */
   signIn: (credentials: Credentials) => Promise<void>;
+  /** Crée le compte puis ouvre la session. Rejette avec une AppError en cas d'échec. */
+  signUp: (input: RegisterInput) => Promise<void>;
   signOut: () => Promise<void>;
   /** Efface la session locale sans appeler le back (session expirée). */
   clearSession: () => void;
@@ -42,6 +45,23 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       status: 'authenticated',
       user,
     });
+  },
+  signUp: async (input) => {
+    await register(input);
+    try {
+      await get().signIn({
+        email: input.email,
+        password: input.password,
+      });
+    } catch (e) {
+      // Le compte existe déjà : un nouvel essai d'inscription serait refusé (email déjà utilisé)
+      const { code, status } = toAppError(e);
+      throw new AppError(
+        code,
+        'Compte créé, mais la connexion a échoué. Connecte-toi depuis l’écran de connexion.',
+        status,
+      );
+    }
   },
   signOut: async () => {
     try {

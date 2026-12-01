@@ -1,5 +1,6 @@
 import { Link } from '@react-navigation/native';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { Image, StyleSheet, Text, type TextInputInstance, View } from 'react-native';
 
 import { AppButton } from '@/shared/components/AppButton';
 import { AppInput } from '@/shared/components/Input';
@@ -10,6 +11,7 @@ import { useLogin } from '../hooks/useLogin';
 const LoginScreen = () => {
   const { colors } = useTheme();
   const { email, setEmail, password, setPassword, emailError, passwordError, submitting, error, submit } = useLogin();
+  const passwordRef = useRef<TextInputInstance>(null);
 
   return (
     <View style={styles.main}>
@@ -28,6 +30,8 @@ const LoginScreen = () => {
           autoCapitalize="none"
           autoComplete="email"
           error={emailError}
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
         />
         <AppInput
           label="Mot de passe"
@@ -38,6 +42,9 @@ const LoginScreen = () => {
           autoCapitalize="none"
           autoComplete="current-password"
           error={passwordError}
+          ref={passwordRef}
+          returnKeyType="done"
+          onSubmitEditing={submit}
         />
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
       </View>

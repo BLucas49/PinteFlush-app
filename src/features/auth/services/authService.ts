@@ -5,6 +5,7 @@ import type { User } from '@/shared/types/user.types';
 /** Routes relatives au préfixe /api (voir PinteFlush-back/src/backend/routes). */
 export const AUTH_ROUTES = {
   login: '/login',
+  register: '/register',
   renew: '/renew',
   logout: '/auth/logout',
   me: '/auth/user/me',
@@ -13,6 +14,11 @@ export const AUTH_ROUTES = {
 export interface Credentials {
   email: string;
   password: string;
+}
+
+export interface RegisterInput extends Credentials {
+  firstName: string;
+  lastName: string;
 }
 
 /** Profil renvoyé par GET /auth/user/me (UserDetails côté back). */
@@ -29,6 +35,11 @@ interface MeResponse {
 /** Ouvre une session : le back pose les cookies access_token et refresh_token. */
 export const login = async (credentials: Credentials): Promise<void> => {
   await axiosInstance.post(AUTH_ROUTES.login, credentials, { skipAuthRefresh: true });
+};
+
+/** Crée le compte. Le back n'ouvre pas de session : il faut appeler login ensuite. */
+export const register = async (input: RegisterInput): Promise<void> => {
+  await axiosInstance.post(AUTH_ROUTES.register, input, { skipAuthRefresh: true });
 };
 
 /** Renouvelle la session à partir du cookie refresh_token (rotation côté back). */
