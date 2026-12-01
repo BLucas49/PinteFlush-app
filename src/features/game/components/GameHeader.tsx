@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { IconButton } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/shared/hooks/useTheme';
 
@@ -12,15 +12,16 @@ interface GameHeaderProps {
 
 const GameHeader = ({ title, subtitle, onBack }: GameHeaderProps) => {
   const { colors, radii, spacing, typography } = useTheme();
-  const insets = useSafeAreaInsets();
-
   return (
-    <View
+    // SafeAreaView natif : n'ajoute l'encoche que si le header touche le haut de l'écran
+    // (pas de double marge quand il est affiché sous le header de l'app)
+    <SafeAreaView
+      edges={['top']}
       style={[
         styles.container,
         {
           backgroundColor: colors.background,
-          paddingTop: insets.top + spacing.sm,
+          paddingTop: spacing.sm,
           paddingBottom: spacing.sm,
           paddingHorizontal: spacing.md,
           gap: spacing.sm,
@@ -48,7 +49,7 @@ const GameHeader = ({ title, subtitle, onBack }: GameHeaderProps) => {
           {subtitle}
         </Text>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

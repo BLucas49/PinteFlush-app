@@ -184,7 +184,7 @@ VS Code) :
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Android\Sdk\platform-tools", "User")
 ```
 
-En attendant, l'appeler par son chemin complet :
+Si besoin, l'appeler par son chemin complet :
 `"$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe" reverse tcp:2567 tcp:2567`.
 
 ### `Filename longer than 260 characters` (build Android sous Windows)
