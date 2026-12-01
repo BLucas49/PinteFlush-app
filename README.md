@@ -14,7 +14,7 @@ Go!. Backend : [PinteFlush-back](../PinteFlush-back) (Colyseus + Express).
 
 ```bash
 npm install            # installe aussi les hooks Husky (script prepare)
-cp .env.example .env   # sur téléphone physique : mettre l'IP LAN du PC, pas localhost
+cp .env.example .env   # voir « Joindre le backend depuis le téléphone »
 ```
 
 Le dossier `android/` est généré (Continuous Native Generation) et non versionné
@@ -47,6 +47,37 @@ npm run start:dev    # serveur Metro pour le dev client
 
 Pour ajouter un paquet : `npx expo install <paquet>` (versions compatibles avec
 le SDK).
+
+### Joindre le backend depuis le téléphone
+
+Sur le téléphone, `localhost` désigne le téléphone lui-même, pas le PC. Deux
+solutions :
+
+**En USB (recommandé)** : garder `localhost` dans `.env` et rediriger le port du
+backend vers le PC, à refaire à chaque branchement du câble :
+
+```bash
+adb reverse tcp:2567 tcp:2567
+adb reverse --list   # vérifie que la redirection est active
+```
+
+**En Wi-Fi** : mettre l'IP LAN du PC (`ipconfig`, adresse `192.168.x.x`, pas
+celle de WSL en `172.x`) dans `.env`, téléphone et PC sur le même réseau :
+
+```properties
+EXPO_PUBLIC_API_URL=http://192.168.x.x:2567
+EXPO_PUBLIC_WS_URL=ws://192.168.x.x:2567
+```
+
+Il faut aussi autoriser le port dans le pare-feu Windows (PowerShell en
+administrateur) :
+
+```powershell
+New-NetFirewallRule -DisplayName "PinteFlush back 2567" -Direction Inbound -Protocol TCP -LocalPort 2567 -Action Allow -Profile Private
+```
+
+Les variables `EXPO_PUBLIC_*` sont figées au bundle : après une modification de
+`.env`, relancer Metro avec `npx expo start --dev-client --clear`.
 
 En mode dev, l'écran de connexion propose un bouton « Connexion factice » le
 temps que l'API d'authentification soit branchée.
@@ -142,6 +173,19 @@ sdk.dir=C:/Users/<utilisateur>/AppData/Local/Android/Sdk
 Alternative : définir la variable d'environnement `ANDROID_HOME` vers ce même
 dossier. Le fichier est à recréer après un `expo prebuild --clean`, sauf si
 `ANDROID_HOME` est définie.
+
+### `adb: command not found`
+
+`adb` est installé avec le SDK Android mais son dossier n'est pas dans le
+`PATH`. L'ajouter une fois pour toutes (PowerShell, puis rouvrir le terminal et
+VS Code) :
+
+```powershell
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Android\Sdk\platform-tools", "User")
+```
+
+En attendant, l'appeler par son chemin complet :
+`"$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe" reverse tcp:2567 tcp:2567`.
 
 ### `Filename longer than 260 characters` (build Android sous Windows)
 
