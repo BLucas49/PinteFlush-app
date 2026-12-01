@@ -16,7 +16,7 @@ export interface Credentials {
   password: string;
 }
 
-export interface RegisterInput extends Credentials {
+export interface RegisterPayload extends Credentials {
   firstName: string;
   lastName: string;
 }
@@ -37,9 +37,9 @@ export const login = async (credentials: Credentials): Promise<void> => {
   await axiosInstance.post(AUTH_ROUTES.login, credentials, { skipAuthRefresh: true });
 };
 
-/** Crée le compte. Le back n'ouvre pas de session : il faut appeler login ensuite. */
-export const register = async (input: RegisterInput): Promise<void> => {
-  await axiosInstance.post(AUTH_ROUTES.register, input, { skipAuthRefresh: true });
+/** Crée le compte (201 { id }). Le back n'ouvre pas de session : enchaîner avec login. */
+export const register = async (payload: RegisterPayload): Promise<void> => {
+  await axiosInstance.post(AUTH_ROUTES.register, payload, { skipAuthRefresh: true });
 };
 
 /** Renouvelle la session à partir du cookie refresh_token (rotation côté back). */

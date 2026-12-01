@@ -1,76 +1,88 @@
 import { Link } from '@react-navigation/native';
 import { useRef } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, type TextInputInstance, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/shared/components/AppButton';
-import { AppInput } from '@/shared/components/Input';
+import { AppInput, type AppInputRef } from '@/shared/components/AppInput';
+import { Logo } from '@/shared/components/Logo';
 import { useTheme } from '@/shared/hooks/useTheme';
 
+import CameraAccess from '../components/CameraAccess';
+import TermsCheckbox from '../components/TermsCheckbox';
 import { useRegister } from '../hooks/useRegister';
 import { PASSWORD_MIN_LENGTH } from '../utils/validation';
 
 const RegisterScreen = () => {
   const { colors } = useTheme();
   const {
-    firstName,
-    setFirstName,
-    lastName,
-    setLastName,
     email,
     setEmail,
+    emailError,
     password,
     setPassword,
+    passwordError,
     confirmation,
     setConfirmation,
-    firstNameError,
-    lastNameError,
-    emailError,
-    passwordError,
     confirmationError,
-    submitting,
+    firstName,
+    setFirstName,
+    firstNameError,
+    lastName,
+    setLastName,
+    lastNameError,
+    hasAcceptedTerms,
+    toggleTerms,
+    termsError,
+    isCameraGranted,
+    canAskCamera,
+    allowCamera,
+    cameraError,
+    isSubmitting,
     error,
     submit,
   } = useRegister();
-  const lastNameRef = useRef<TextInputInstance>(null);
-  const emailRef = useRef<TextInputInstance>(null);
-  const passwordRef = useRef<TextInputInstance>(null);
-  const confirmationRef = useRef<TextInputInstance>(null);
+  const firstNameRef = useRef<AppInputRef>(null);
+  const emailRef = useRef<AppInputRef>(null);
+  const passwordRef = useRef<AppInputRef>(null);
+  const confirmationRef = useRef<AppInputRef>(null);
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <ScrollView contentContainerStyle={styles.main} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Créer un compte</Text>
+        <Logo />
+        <Text style={[styles.title, { color: colors.textPrimary }]}>Créer votre compte</Text>
         <View style={styles.form}>
-          <View style={styles.row}>
-            <View style={styles.flex}>
-              <AppInput
-                label="Prénom"
-                value={firstName}
-                setValue={setFirstName}
-                placeholder="Ex. John"
-                autoCapitalize="words"
-                autoComplete="given-name"
-                error={firstNameError}
-                returnKeyType="next"
-                onSubmitEditing={() => lastNameRef.current?.focus()}
-              />
-            </View>
-            <View style={styles.flex}>
-              <AppInput
-                label="Nom"
-                value={lastName}
-                setValue={setLastName}
-                placeholder="Ex. Doe"
-                autoCapitalize="words"
-                autoComplete="family-name"
-                error={lastNameError}
-                ref={lastNameRef}
-                returnKeyType="next"
-                onSubmitEditing={() => emailRef.current?.focus()}
-              />
-            </View>
+          <View style={styles.container_name}>
+            <AppInput
+              label="Nom"
+              value={lastName}
+              setValue={setLastName}
+              placeholder="Ex. DOE"
+              autoCapitalize="characters"
+              autoComplete="family-name"
+              error={lastNameError}
+              style={styles.name_input}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => firstNameRef.current?.focus()}
+            />
+            <AppInput
+              ref={firstNameRef}
+              label="Prénom"
+              value={firstName}
+              setValue={setFirstName}
+              placeholder="Ex. John"
+              autoCapitalize="words"
+              autoComplete="given-name"
+              error={firstNameError}
+              style={styles.name_input}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => emailRef.current?.focus()}
+            />
           </View>
           <AppInput
+            ref={emailRef}
             label="Email"
             value={email}
             setValue={setEmail}
@@ -79,11 +91,12 @@ const RegisterScreen = () => {
             autoCapitalize="none"
             autoComplete="email"
             error={emailError}
-            ref={emailRef}
             returnKeyType="next"
+            submitBehavior="submit"
             onSubmitEditing={() => passwordRef.current?.focus()}
           />
           <AppInput
+            ref={passwordRef}
             label={`Mot de passe (${PASSWORD_MIN_LENGTH} caractères min.)`}
             value={password}
             setValue={setPassword}
@@ -92,11 +105,12 @@ const RegisterScreen = () => {
             autoCapitalize="none"
             autoComplete="new-password"
             error={passwordError}
-            ref={passwordRef}
             returnKeyType="next"
+            submitBehavior="submit"
             onSubmitEditing={() => confirmationRef.current?.focus()}
           />
           <AppInput
+            ref={confirmationRef}
             label="Confirmation du mot de passe"
             value={confirmation}
             setValue={setConfirmation}
@@ -104,14 +118,21 @@ const RegisterScreen = () => {
             autoCapitalize="none"
             autoComplete="new-password"
             error={confirmationError}
-            ref={confirmationRef}
             returnKeyType="done"
+            submitBehavior="blurAndSubmit"
             onSubmitEditing={submit}
           />
+          <CameraAccess
+            granted={isCameraGranted}
+            canAskAgain={canAskCamera}
+            onAllow={() => void allowCamera()}
+            error={cameraError}
+          />
+          <TermsCheckbox checked={hasAcceptedTerms} onToggle={toggleTerms} error={termsError} />
           {error && <Text style={{ color: colors.danger }}>{error}</Text>}
         </View>
         <View style={styles.container_validation}>
-          <AppButton onPress={submit} loading={submitting} disabled={submitting} style={{ width: '100%' }}>
+          <AppButton onPress={submit} loading={isSubmitting} disabled={isSubmitting} style={{ width: '100%' }}>
             Créer mon compte
           </AppButton>
           <View style={styles.container_delimiter}>
@@ -121,7 +142,7 @@ const RegisterScreen = () => {
           </View>
 
           <Link screen="Auth" params={{ screen: 'Login' }}>
-            J’ai déjà un compte
+            Se connecter
           </Link>
         </View>
       </ScrollView>
@@ -131,27 +152,32 @@ const RegisterScreen = () => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  container_name: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  name_input: {
+    flex: 1,
+  },
   main: {
     flexGrow: 1,
     padding: 15,
     paddingBottom: 50,
-    paddingTop: 25,
+    paddingTop: 50,
     gap: 30,
     flexDirection: 'column',
     justifyContent: 'space-between',
   },
   title: {
     fontSize: 32,
+    flexDirection: 'row',
     fontWeight: 600,
   },
   form: {
     gap: 25,
     flexDirection: 'column',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
   },
   container_delimiter: {
     flexDirection: 'row',

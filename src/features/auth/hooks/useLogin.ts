@@ -9,7 +9,7 @@ export const useLogin = () => {
   const signIn = useAuthStore((s) => s.signIn);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Les erreurs de champ ne s'affichent qu'après une première tentative
   const [showFieldErrors, setShowFieldErrors] = useState(false);
@@ -19,14 +19,14 @@ export const useLogin = () => {
   const isValid = emailError === null && passwordError === null;
 
   const submit = async () => {
-    if (submitting) {
+    if (isSubmitting) {
       return;
     }
     setShowFieldErrors(true);
     if (!isValid) {
       return;
     }
-    setSubmitting(true);
+    setIsSubmitting(true);
     setError(null);
     try {
       // En cas de succès, RootNavigator bascule sur l'app (status 'authenticated')
@@ -36,7 +36,7 @@ export const useLogin = () => {
       });
     } catch (e) {
       setError(toAppError(e).message);
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -47,7 +47,7 @@ export const useLogin = () => {
     setPassword,
     emailError: showFieldErrors ? emailError : null,
     passwordError: showFieldErrors ? passwordError : null,
-    submitting,
+    isSubmitting,
     error,
     submit,
   };

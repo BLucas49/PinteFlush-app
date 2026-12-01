@@ -1,24 +1,22 @@
 import { Link } from '@react-navigation/native';
 import { useRef } from 'react';
-import { Image, StyleSheet, Text, type TextInputInstance, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/shared/components/AppButton';
-import { AppInput } from '@/shared/components/Input';
+import { AppInput, type AppInputRef } from '@/shared/components/AppInput';
+import { Logo } from '@/shared/components/Logo';
 import { useTheme } from '@/shared/hooks/useTheme';
 
 import { useLogin } from '../hooks/useLogin';
 
 const LoginScreen = () => {
   const { colors } = useTheme();
-  const { email, setEmail, password, setPassword, emailError, passwordError, submitting, error, submit } = useLogin();
-  const passwordRef = useRef<TextInputInstance>(null);
+  const { email, setEmail, password, setPassword, emailError, passwordError, isSubmitting, error, submit } = useLogin();
+  const passwordRef = useRef<AppInputRef>(null);
 
   return (
     <View style={styles.main}>
-      <View style={styles.container_logo}>
-        <Image source={require('../../../../assets/images/LogoPinteFlush.png')} />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>PinteFlush</Text>
-      </View>
+      <Logo />
       <Text style={[styles.title, { color: colors.textPrimary }]}>Connexion</Text>
       <View style={styles.form}>
         <AppInput
@@ -31,9 +29,11 @@ const LoginScreen = () => {
           autoComplete="email"
           error={emailError}
           returnKeyType="next"
+          submitBehavior="submit"
           onSubmitEditing={() => passwordRef.current?.focus()}
         />
         <AppInput
+          ref={passwordRef}
           label="Mot de passe"
           value={password}
           setValue={setPassword}
@@ -42,14 +42,14 @@ const LoginScreen = () => {
           autoCapitalize="none"
           autoComplete="current-password"
           error={passwordError}
-          ref={passwordRef}
           returnKeyType="done"
+          submitBehavior="blurAndSubmit"
           onSubmitEditing={submit}
         />
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
       </View>
       <View style={styles.container_validation}>
-        <AppButton onPress={submit} loading={submitting} disabled={submitting} style={{ width: '100%' }}>
+        <AppButton onPress={submit} loading={isSubmitting} disabled={isSubmitting} style={{ width: '100%' }}>
           Se connecter
         </AppButton>
         <View style={styles.container_delimiter}>

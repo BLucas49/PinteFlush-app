@@ -2,7 +2,7 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMAIL_MAX_LENGTH = 254;
 export const PASSWORD_MIN_LENGTH = 20;
-/** bcrypt ignore tout ce qui dépasse 72 octets : le back refuse au-delà à l'inscription. */
+/** bcrypt ignore tout ce qui dépasse 72 octets (PASSWORD_MAX_BYTES côté back). */
 export const PASSWORD_MAX_BYTES = 72;
 export const NAME_MAX_LENGTH = 100;
 
@@ -29,10 +29,10 @@ export const validatePassword = (password: string): string | null => {
   return null;
 };
 
-/** Comme validatePassword, avec la limite de taille imposée à la création du compte. */
+/** Inscription : mêmes règles que validatePassword, plus la limite bcrypt en octets. */
 export const validateNewPassword = (password: string): string | null => {
   const error = validatePassword(password);
-  if (error) {
+  if (error !== null) {
     return error;
   }
   if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) {
@@ -52,14 +52,14 @@ export const validatePasswordConfirmation = (password: string, confirmation: str
   return null;
 };
 
-/** Renvoie un message d'erreur, ou null si le prénom / nom est valide. */
+/** Renvoie un message d'erreur, ou null si le prénom/nom est valide. */
 export const validateName = (name: string, label: string): string | null => {
   const value = name.trim();
   if (value === '') {
     return `Le ${label} est requis.`;
   }
   if (value.length > NAME_MAX_LENGTH) {
-    return `Le ${label} ne doit pas dépasser ${NAME_MAX_LENGTH} caractères.`;
+    return `Le ${label} doit contenir au plus ${NAME_MAX_LENGTH} caractères.`;
   }
   return null;
 };

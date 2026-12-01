@@ -1,17 +1,20 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { type Dispatch, type Ref, type SetStateAction, useState } from 'react';
+import { type ComponentRef, type Dispatch, type Ref, type SetStateAction, useState } from 'react';
 import {
   type KeyboardTypeOptions,
   Pressable,
+  type StyleProp,
   StyleSheet,
   Text,
   TextInput,
-  type TextInputInstance,
   type TextInputProps,
   View,
+  type ViewStyle,
 } from 'react-native';
 
 import { useTheme } from '@/shared/hooks/useTheme';
+
+export type AppInputRef = ComponentRef<typeof TextInput>;
 
 interface AppInputProps {
   label: string;
@@ -24,11 +27,15 @@ interface AppInputProps {
   autoComplete?: TextInputProps['autoComplete'];
   /** Message affiché sous le champ (bordure en rouge). */
   error?: string | null;
-  /** Permet de donner le focus au champ depuis le champ précédent. */
-  ref?: Ref<TextInputInstance>;
-  /** Touche « Entrée » du clavier : `next` pour passer au champ suivant, `done` pour valider. */
+  /** Style du conteneur racine (ex. `{ flex: 1 }` dans une ligne). */
+  style?: StyleProp<ViewStyle>;
+  /** Ref du TextInput (pour lui donner le focus depuis le champ précédent). */
+  ref?: Ref<AppInputRef>;
+  /** Touche de validation du clavier : `next` pour enchaîner, `done`/`go` sur le dernier champ. */
   returnKeyType?: TextInputProps['returnKeyType'];
-  onSubmitEditing?: () => void;
+  onSubmitEditing?: TextInputProps['onSubmitEditing'];
+  /** `submit` garde le clavier ouvert (champ suivant), `blurAndSubmit` le ferme. */
+  submitBehavior?: TextInputProps['submitBehavior'];
 }
 
 export const AppInput = ({
@@ -41,9 +48,11 @@ export const AppInput = ({
   autoCapitalize,
   autoComplete,
   error,
+  style,
   ref,
   returnKeyType,
   onSubmitEditing,
+  submitBehavior,
 }: AppInputProps) => {
   const { colors, radii, spacing, typography } = useTheme();
   // Un champ mot de passe est masqué par défaut, l'œil permet de l'afficher
@@ -67,11 +76,15 @@ export const AppInput = ({
     },
   ];
   return (
-    <View>
+    <View style={style}>
       <Text style={labelStyle}>{label}</Text>
       <View style={fieldStyle}>
         <TextInput
+          ref={ref}
           style={inputStyle}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          submitBehavior={submitBehavior}
           value={value}
           onChangeText={setValue}
           placeholder={placeholder}
@@ -81,11 +94,6 @@ export const AppInput = ({
           autoCapitalize={autoCapitalize}
           autoComplete={autoComplete}
           aria-invalid={!!error}
-          ref={ref}
-          returnKeyType={returnKeyType}
-          onSubmitEditing={onSubmitEditing}
-          // Sur « Suivant », le clavier reste ouvert pendant que le focus passe au champ suivant
-          submitBehavior={returnKeyType === 'next' ? 'submit' : 'blurAndSubmit'}
         />
         {secureTextEntry ? (
           <Pressable
@@ -123,6 +131,7 @@ export const AppInput = ({
 const styles = StyleSheet.create({
   label: { fontWeight: '600' },
   field: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 46,
