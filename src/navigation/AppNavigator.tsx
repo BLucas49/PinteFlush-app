@@ -2,7 +2,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { GameOverScreen, GameScreen, ScannerScreen, WaitingRoomScreen } from '@/features/game';
 import { GameDetailScreen, HistoryMapScreen } from '@/features/history';
-import { LegalScreen } from '@/features/settings';
+import { EditAvatarScreen, EditInfoScreen } from '@/features/profile';
+import { SettingsScreen, TermsScreen } from '@/features/settings';
 
 import MainTabs from './MainTabs';
 import type { AppStackParamList } from './navigation.types';
@@ -33,7 +34,10 @@ const AppNavigator = () => (
     />
     <Stack.Screen name="HistoryMap" component={HistoryMapScreen} options={{ title: 'Carte des parties' }} />
     <Stack.Screen name="GameDetail" component={GameDetailScreen} options={{ title: 'Détail de la partie' }} />
-    <Stack.Screen name="Legal" component={LegalScreen} options={{ title: 'CGU et crédits' }} />
+    <Stack.Screen name="Terms" component={TermsScreen} options={{ title: "Conditions d'utilisation" }} />
+    <Stack.Screen name="EditAvatar" component={EditAvatarScreen} options={{ title: 'Photo de profil' }} />
+    <Stack.Screen name="EditInfo" component={EditInfoScreen} options={{ title: 'Mes informations' }} />
+    <Stack.Screen name="Preferences" component={SettingsScreen} options={{ title: 'Préférences' }} />
   </Stack.Navigator>
 );
 

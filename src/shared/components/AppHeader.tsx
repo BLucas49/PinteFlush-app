@@ -2,17 +2,20 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../hooks/useTheme';
+import { UserAvatar } from './UserAvatar';
 
 interface AppHeaderProps {
   initials: string;
+  /** URL complète de la photo de profil, initiales sinon. */
+  avatarUri?: string | null;
   onProfilePress: () => void;
 }
 
 const AVATAR_SIZE = 40;
 const LOGO_SIZE = 32;
 
-export function AppHeader({ initials, onProfilePress }: AppHeaderProps) {
-  const { colors, radii, spacing, typography } = useTheme();
+export function AppHeader({ initials, avatarUri, onProfilePress }: Readonly<AppHeaderProps>) {
+  const { colors, spacing, typography } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
@@ -41,16 +44,9 @@ export function AppHeader({ initials, onProfilePress }: AppHeaderProps) {
         accessibilityRole="button"
         accessibilityLabel="Ouvrir mon profil"
         hitSlop={spacing.sm}
-        style={({ pressed }) => [
-          styles.avatar,
-          {
-            borderRadius: radii.full,
-            backgroundColor: colors.actionPrimary,
-            opacity: pressed ? 0.7 : 1,
-          },
-        ]}
+        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
-        <Text style={[typography.action, { color: colors.onAction }]}>{initials}</Text>
+        <UserAvatar initials={initials} uri={avatarUri} size={AVATAR_SIZE} />
       </Pressable>
     </View>
   );
@@ -70,11 +66,5 @@ const styles = StyleSheet.create({
     width: LOGO_SIZE,
     height: LOGO_SIZE,
     resizeMode: 'contain',
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

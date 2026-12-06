@@ -7,7 +7,6 @@ import { LobbyScreen } from '@/features/game';
 import { HistoryScreen } from '@/features/history';
 import { LeaderboardScreen } from '@/features/leaderboard';
 import { ProfileScreen } from '@/features/profile';
-import { SettingsScreen } from '@/features/settings';
 import { useTheme } from '@/shared/hooks/useTheme';
 
 import MainHeader from './MainHeader';
@@ -41,12 +40,6 @@ const TABS: { name: keyof MainTabParamList; title: string; icon: IconName; compo
     title: 'Profil',
     icon: 'account-outline',
     component: ProfileScreen,
-  },
-  {
-    name: 'Settings',
-    title: 'Réglages',
-    icon: 'cog-outline',
-    component: SettingsScreen,
   },
 ];
 

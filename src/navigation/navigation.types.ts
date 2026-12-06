@@ -16,7 +16,6 @@ export type MainTabParamList = {
   History: undefined;
   Leaderboard: undefined;
   Profile: undefined;
-  Settings: undefined;
 };
 
 export type AppStackParamList = {
@@ -29,6 +28,10 @@ export type AppStackParamList = {
   GameDetail: { gameId: string };
   PermissionsExplainer: undefined;
   Legal: undefined;
+  Terms: undefined;
+  EditAvatar: undefined;
+  EditInfo: undefined;
+  Preferences: undefined;
 };
 
 declare global {
