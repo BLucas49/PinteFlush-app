@@ -14,7 +14,7 @@ const AppNavigator = () => (
   <Stack.Navigator>
     <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
     <Stack.Screen name="Scanner" component={ScannerScreen} options={{ headerShown: false }} />
-    <Stack.Screen name="WaitingRoom" component={WaitingRoomScreen} options={{ title: "Salle d'attente" }} />
+    <Stack.Screen name="WaitingRoom" component={WaitingRoomScreen} options={{ headerShown: false }} />
     <Stack.Screen
       name="Game"
       component={GameScreen}

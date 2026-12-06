@@ -28,6 +28,8 @@ export const toSnapshot = (state: unknown): RoomSnapshot => {
     bigBlind: raw.bigBlind ?? 0,
     dealerId: raw.dealerId ?? '',
     currentPlayerId: raw.currentPlayerId ?? '',
+    expectedPlayers: raw.expectedPlayers ?? 0,
+    startDeadlineAt: raw.startDeadlineAt ?? 0,
     turnEndsAt: raw.turnEndsAt ?? 0,
     players,
   };

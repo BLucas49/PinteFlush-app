@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { renewSession, useAuthStore } from '@/features/auth';
+import { linking } from '@/navigation/linking';
 import RootNavigator from '@/navigation/RootNavigator';
 import { getEnv } from '@/shared/config/env';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -43,7 +44,7 @@ const Root = () => {
   }, [isDark, colors]);
 
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer theme={navigationTheme} linking={linking}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <RootNavigator />
     </NavigationContainer>

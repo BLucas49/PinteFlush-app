@@ -3,6 +3,7 @@ import { getLegalActions, NO_ACTIONS } from './legalActions';
 
 const player = (sessionId: string, overrides: Partial<RoomPlayer> = {}): RoomPlayer => ({
   sessionId,
+  userId: sessionId,
   name: sessionId,
   seat: 0,
   chips: 1000,
@@ -28,6 +29,8 @@ const snapshot = (overrides: Partial<RoomSnapshot> = {}): RoomSnapshot => ({
   bigBlind: 20,
   dealerId: 'a',
   currentPlayerId: 'a',
+  expectedPlayers: 2,
+  startDeadlineAt: 0,
   turnEndsAt: 0,
   players: [
     player('a', {

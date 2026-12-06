@@ -8,11 +8,25 @@ import { useTheme } from '@/shared/hooks/useTheme';
 
 import { useGameStore } from '../store/gameStore';
 
+/** « +16 », « -16 » ou « ±0 ». */
+const formatEloDelta = (delta: number): string => {
+  if (delta === 0) {
+    return '±0';
+  }
+  return delta > 0 ? `+${delta}` : `${delta}`;
+};
+
 const GameOverScreen = () => {
   const navigation = useNavigation();
   const { colors, radii, spacing, typography } = useTheme();
   const ranking = useGameStore((s) => s.ranking) ?? [];
   const sessionId = useGameStore((s) => s.sessionId);
+  const eloDeltaColor = (delta: number) => {
+    if (delta > 0) {
+      return colors.success;
+    }
+    return delta < 0 ? colors.danger : colors.textSecondary;
+  };
 
   // La partie est terminée : on libère l'état en quittant l'écran
   useEffect(() => () => useGameStore.getState().reset(), []);
@@ -47,6 +61,12 @@ const GameOverScreen = () => {
               <Text style={[typography.heading, { color: colors.actionPrimary }]}>{`${entry.place}`}</Text>
               <Text numberOfLines={1} style={[typography.body, styles.name, { color: colors.textPrimary }]}>
                 {isMe ? `${entry.name} (vous)` : entry.name}
+              </Text>
+              <Text
+                accessibilityLabel={`Élo ${entry.elo + entry.eloDelta}, ${formatEloDelta(entry.eloDelta)}`}
+                style={[typography.caption, { color: eloDeltaColor(entry.eloDelta) }]}
+              >
+                {`${entry.elo + entry.eloDelta} (${formatEloDelta(entry.eloDelta)})`}
               </Text>
             </View>
           );

@@ -1,5 +1,3 @@
-/** Contrat avec la room Colyseus `game_room` (voir PinteFlush-back/src/rooms). */
-
 /** Carte serveur sur 2 caractères : rang (2-9, T, J, Q, K, A) + couleur (s, h, d, c). Ex. "As", "Td". */
 export type ServerCard = string;
 
@@ -7,6 +5,8 @@ export type RoomPhase = 'waiting' | 'preflop' | 'flop' | 'turn' | 'river' | 'sho
 
 export interface RoomPlayer {
   sessionId: string;
+  /** Compte de l'utilisateur assis à ce siège. */
+  userId: string;
   name: string;
   seat: number;
   chips: number;
@@ -33,6 +33,10 @@ export interface RoomSnapshot {
   bigBlind: number;
   dealerId: string;
   currentPlayerId: string;
+  /** Inscrits attendus à la table (figé au lancement depuis le lobby). */
+  expectedPlayers: number;
+  /** Passé ce moment (timestamp ms), la partie démarre sans les absents. 0 une fois démarrée. */
+  startDeadlineAt: number;
   /** Fin du tour du joueur courant (timestamp ms), 0 hors enchères. */
   turnEndsAt: number;
   /** Triés par siège. */
@@ -55,9 +59,15 @@ export interface HandResult {
 }
 
 export interface RankingEntry {
+  /** sessionId à la table. */
   id: string;
+  userId: string;
   name: string;
+  /** 1 = vainqueur ; même place pour des joueurs éliminés ensemble. */
   place: number;
+  /** Élo avant la partie. */
+  elo: number;
+  eloDelta: number;
 }
 
 export interface LegalActions {
