@@ -33,6 +33,7 @@ export type AppStackParamList = {
   Terms: undefined;
   EditAvatar: undefined;
   EditInfo: undefined;
+  DeleteAccount: undefined;
   Preferences: undefined;
 };
 
