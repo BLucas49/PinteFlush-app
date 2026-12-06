@@ -28,7 +28,7 @@ const GameScreen = () => {
   const { spacing } = useTheme();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-  // Sans roomId (écran affiché dans un onglet), on rejoint ou crée une room en attendant le lobby
+  // roomId = code d'invitation de la partie, transmis par la salle d'attente
   const roomId = (useRoute().params as { roomId?: string } | undefined)?.roomId ?? '';
 
   const commands = useGameRoom(roomId, isFocused);
@@ -70,7 +70,15 @@ const GameScreen = () => {
       return <ConnectionMessage message="Connexion à la partie…" />;
     }
     if (view.snapshot.phase === 'waiting') {
-      return <ReadyPanel players={view.snapshot.players} me={view.me} onReady={commands.ready} />;
+      return (
+        <ReadyPanel
+          players={view.snapshot.players}
+          me={view.me}
+          expectedPlayers={view.snapshot.expectedPlayers}
+          startDeadlineAt={view.snapshot.startDeadlineAt}
+          onReady={commands.ready}
+        />
+      );
     }
     if (!view.currentPlayer) {
       return null;

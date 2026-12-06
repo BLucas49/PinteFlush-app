@@ -6,12 +6,15 @@ import { IconButton } from 'react-native-paper';
 import { AppButton } from '@/shared/components/AppButton';
 import { useTheme } from '@/shared/hooks/useTheme';
 
+import { GAME_CODE_LENGTH, isGameCode, normalizeGameCode } from '../utils/gameCode';
+
 export function JoinPartyForm() {
   const { colors, radii, spacing, typography } = useTheme();
   const navigation = useNavigation();
   const [code, setCode] = useState('');
 
-  const canSubmit = code.trim().length === 6;
+  const normalizedCode = normalizeGameCode(code);
+  const canSubmit = isGameCode(normalizedCode);
 
   const label = [
     typography.caption,
@@ -31,7 +34,7 @@ export function JoinPartyForm() {
     },
   ];
   const input = [typography.body, styles.input, { color: colors.textPrimary }];
-  const infos = 'Un code à 6 caractères.';
+  const infos = `Un code à ${GAME_CODE_LENGTH} caractères.`;
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -42,11 +45,13 @@ export function JoinPartyForm() {
             <TextInput
               style={input}
               value={code}
-              onChangeText={setCode}
+              onChangeText={(value) => setCode(value.toUpperCase())}
+              autoCapitalize="characters"
+              autoCorrect={false}
               placeholder="Entrez le code"
               placeholderTextColor={colors.border}
               returnKeyType="next"
-              maxLength={6}
+              maxLength={GAME_CODE_LENGTH}
             />
           </View>
         </View>
@@ -65,7 +70,7 @@ export function JoinPartyForm() {
         onPress={() =>
           navigation.navigate('App', {
             screen: 'WaitingRoom',
-            params: { roomId: code.trim() },
+            params: { code: normalizedCode },
           })
         }
         disabled={!canSubmit}

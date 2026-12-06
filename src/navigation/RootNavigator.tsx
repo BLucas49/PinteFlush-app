@@ -17,7 +17,9 @@ const RootNavigator = () => {
   }
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    // lastUnhandled : un deep link reçu déconnecté (vers App) est mémorisé pendant l'écran de
+    // connexion, puis appliqué dès que App existe, c.-à-d. juste après la connexion.
+    <Stack.Navigator screenOptions={{ headerShown: false }} UNSTABLE_routeNamesChangeBehavior="lastUnhandled">
       {status === 'authenticated' ? (
         <Stack.Screen name="App" component={AppNavigator} />
       ) : (

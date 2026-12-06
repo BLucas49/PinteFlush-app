@@ -3,19 +3,38 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '@/shared/components/AppButton';
 import { useTheme } from '@/shared/hooks/useTheme';
 
-import { MAX_PLAYERS } from '../constants/GAME';
+import { useTurnCountdown } from '../hooks/useTurnCountdown';
 import type { RoomPlayer } from '../types/room.types';
 
 interface ReadyPanelProps {
   players: RoomPlayer[];
   me: RoomPlayer | null;
+  /** Inscrits attendus à la table. */
+  expectedPlayers: number;
+  /** Fin de l'attente des absents (timestamp ms), 0 si aucune. */
+  startDeadlineAt: number;
   onReady: () => void;
 }
 
-/** TEMPORAIRE : phase d'attente dans l'écran de jeu, en attendant le branchement de WaitingRoomScreen. */
-const ReadyPanel = ({ players, me, onReady }: ReadyPanelProps) => {
+const startHint = (seated: number, expected: number, secondsLeft: number): string => {
+  if (seated >= expected) {
+    return 'La partie démarre dès que tout le monde est prêt.';
+  }
+  if (secondsLeft > 0) {
+    return `En attente des autres joueurs. Sans eux, la partie démarrera dans ${secondsLeft} s.`;
+  }
+  return 'La partie démarre dès que les joueurs présents sont prêts (2 minimum).';
+};
+
+/**
+ * Attente à la table, après le lancement depuis la salle d'attente :
+ * chacun place la table en réalité augmentée puis se déclare prêt.
+ */
+const ReadyPanel = ({ players, me, expectedPlayers, startDeadlineAt, onReady }: ReadyPanelProps) => {
   const { colors, spacing, typography } = useTheme();
   const canReady = me !== null && !me.ready;
+  const secondsLeft = useTurnCountdown(startDeadlineAt);
+  const expected = Math.max(expectedPlayers, players.length);
 
   return (
     <View
@@ -28,7 +47,7 @@ const ReadyPanel = ({ players, me, onReady }: ReadyPanelProps) => {
       ]}
     >
       <Text style={[typography.heading, { color: colors.textPrimary }]}>
-        {`Joueurs (${players.length}/${MAX_PLAYERS})`}
+        {`Joueurs à la table (${players.length}/${expected})`}
       </Text>
       {players.map((player) => (
         <View key={player.sessionId} style={styles.row}>
@@ -41,7 +60,7 @@ const ReadyPanel = ({ players, me, onReady }: ReadyPanelProps) => {
         </View>
       ))}
       <Text style={[typography.caption, { color: colors.textSecondary }]}>
-        La partie démarre quand tous les joueurs sont prêts (2 minimum).
+        {startHint(players.length, expected, secondsLeft)}
       </Text>
       <AppButton disabled={!canReady} onPress={onReady}>
         {canReady ? 'Je suis prêt' : 'En attente des autres joueurs…'}

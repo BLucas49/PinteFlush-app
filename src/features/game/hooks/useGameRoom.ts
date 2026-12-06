@@ -1,7 +1,6 @@
 import type { Room } from '@colyseus/sdk';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useAuthStore } from '@/features/auth';
 import { getEnv } from '@/shared/config/env';
 
 import { createGameCommands, joinGame, type ServerMessages } from '../services/gameService';
@@ -16,13 +15,11 @@ const toMessage = (error: unknown): string =>
 
 /**
  * Connexion à la room de jeu tant que `enabled` est vrai (écran affiché) ; alimente le store.
- * `roomId` vide : rejoint ou crée une room quelconque (en attendant le lobby).
+ * `roomId` = code d'invitation de la partie (créée via la salle d'attente).
  */
 export const useGameRoom = (roomId: string, enabled: boolean) => {
   const [room, setRoom] = useState<Room | null>(null);
   const [attempt, setAttempt] = useState(0);
-  // Nom affiché aux autres joueurs. L'écran de jeu exige d'être connecté.
-  const playerName = useAuthStore((s) => `${s.user?.firstName ?? ''} ${s.user?.lastName ?? ''}`.trim());
 
   useEffect(() => {
     if (!enabled) {
@@ -32,9 +29,9 @@ export const useGameRoom = (roomId: string, enabled: boolean) => {
     let joinedRoom: Room | null = null;
     const store = useGameStore.getState();
     store.setConnecting();
-    log(`connexion à ${getEnv().wsUrl}, room ${roomId || '(joinOrCreate)'}…`);
+    log(`connexion à ${getEnv().wsUrl}, partie ${roomId}…`);
 
-    joinGame(roomId, playerName)
+    joinGame(roomId)
       .then((joined) => {
         if (cancelled) {
           void joined.leave();
@@ -76,7 +73,7 @@ export const useGameRoom = (roomId: string, enabled: boolean) => {
       setRoom(null);
       void joinedRoom?.leave();
     };
-  }, [roomId, playerName, enabled, attempt]);
+  }, [roomId, enabled, attempt]);
 
   const commands = useMemo(() => createGameCommands(room), [room]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
