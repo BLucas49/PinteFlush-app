@@ -21,7 +21,8 @@ const toMessage = (error: unknown): string =>
 export const useGameRoom = (roomId: string, enabled: boolean) => {
   const [room, setRoom] = useState<Room | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const playerName = useAuthStore((s) => s.user?.username);
+  // Nom affiché aux autres joueurs. L'écran de jeu exige d'être connecté.
+  const playerName = useAuthStore((s) => `${s.user?.firstName ?? ''} ${s.user?.lastName ?? ''}`.trim());
 
   useEffect(() => {
     if (!enabled) {
