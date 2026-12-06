@@ -11,7 +11,7 @@ const MAX_SEATS = 3;
 
 export function CreatePartyForm() {
   const { colors, radii, spacing, typography } = useTheme();
-  const { coordinates, error, loading, geocode } = useGeocoding();
+  const { coordinates, error, loading, geocode, requestPermission } = useGeocoding();
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [players, setPlayers] = useState(3);
@@ -70,6 +70,7 @@ export function CreatePartyForm() {
             style={input}
             value={address}
             onChangeText={setAddress}
+            onFocus={requestPermission}
             placeholder="Club Montmartre · Paris 9e"
             placeholderTextColor={colors.border}
             returnKeyType="done"
