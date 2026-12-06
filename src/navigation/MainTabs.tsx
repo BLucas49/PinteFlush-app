@@ -1,15 +1,15 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { type BottomTabHeaderProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GameScreen, LobbyScreen } from '@/features/game';
+import { LobbyScreen } from '@/features/game';
 import { HistoryScreen } from '@/features/history';
 import { LeaderboardScreen } from '@/features/leaderboard';
 import { ProfileScreen } from '@/features/profile';
-import { SettingsScreen } from '@/features/settings';
 import { useTheme } from '@/shared/hooks/useTheme';
 
+import MainHeader from './MainHeader';
 import type { MainTabParamList } from './navigation.types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -21,7 +21,7 @@ const TABS: { name: keyof MainTabParamList; title: string; icon: IconName; compo
     name: 'Lobby',
     title: 'Accueil',
     icon: 'home-outline',
-    component: GameScreen,
+    component: LobbyScreen,
   },
   {
     name: 'History',
@@ -41,17 +41,13 @@ const TABS: { name: keyof MainTabParamList; title: string; icon: IconName; compo
     icon: 'account-outline',
     component: ProfileScreen,
   },
-  {
-    name: 'Settings',
-    title: 'Réglages',
-    icon: 'cog-outline',
-    component: SettingsScreen,
-  },
 ];
 
 const activeIcon = (icon: IconName) => icon.replace(/-outline$/, '') as IconName;
 
 const TAB_BAR_HEIGHT = 64;
+
+const renderHeader = (props: BottomTabHeaderProps) => <MainHeader {...props} />;
 
 const MainTabs = () => {
   const { colors, isDark, radii, shadows, spacing, typography } = useTheme();
@@ -59,7 +55,7 @@ const MainTabs = () => {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerShown: false,
+        header: renderHeader,
         tabBarActiveTintColor: colors.actionPrimary,
         tabBarInactiveTintColor: isDark ? colors.textPrimary : colors.accent,
         tabBarStyle: {
@@ -85,7 +81,6 @@ const MainTabs = () => {
           component={component}
           options={{
             title,
-            tabBarStyle: component === GameScreen ? { display: 'none' } : undefined,
             tabBarIcon: ({ color, size, focused }) => (
               <MaterialCommunityIcons name={focused ? activeIcon(icon) : icon} color={color} size={size} />
             ),

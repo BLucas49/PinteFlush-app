@@ -1,10 +1,53 @@
-import { PlaceholderScreen } from '@/shared/components/PlaceholderScreen';
-import { ThemeToggle } from '@/shared/components/ThemeToggle';
+import { useNavigation } from '@react-navigation/native';
+import type { PropsWithChildren } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 
-const SettingsScreen = () => (
-  <PlaceholderScreen title="Réglages">
-    <ThemeToggle />
-  </PlaceholderScreen>
-);
+import { MenuItem } from '@/shared/components/MenuItem';
+import { useTheme } from '@/shared/hooks/useTheme';
+
+import PermissionsInfo from '../components/PermissionsInfo';
+import ThemeModeSelector from '../components/ThemeModeSelector';
+
+const Section = ({ title, children }: PropsWithChildren<{ title: string }>) => {
+  const { colors, spacing, typography } = useTheme();
+  return (
+    <View style={{ gap: spacing.compact }}>
+      <Text style={[typography.heading, { color: colors.textPrimary }]}>{title}</Text>
+      {children}
+    </View>
+  );
+};
+
+const SettingsScreen = () => {
+  const { colors, spacing } = useTheme();
+  const navigation = useNavigation();
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{
+        padding: spacing.md,
+        gap: spacing.xl,
+      }}
+    >
+      <Section title="Apparence">
+        <ThemeModeSelector />
+      </Section>
+
+      <Section title="Permissions">
+        <PermissionsInfo />
+      </Section>
+
+      <Section title="Informations légales">
+        <MenuItem
+          icon="file-document-outline"
+          title="Conditions d'utilisation"
+          description="Règles du jeu, données personnelles et permissions"
+          onPress={() => navigation.navigate('App', { screen: 'Terms' })}
+        />
+      </Section>
+    </ScrollView>
+  );
+};
 
 export default SettingsScreen;

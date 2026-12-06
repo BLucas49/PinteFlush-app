@@ -1,8 +1,8 @@
 import { axiosInstance } from '@/shared/lib/axios';
+import { toUser, type UserResponse } from '@/shared/lib/user';
 import type { ApiSuccess } from '@/shared/types/api.types';
 import type { User } from '@/shared/types/user.types';
 
-/** Routes relatives au préfixe /api (voir PinteFlush-back/src/backend/routes). */
 export const AUTH_ROUTES = {
   login: '/login',
   register: '/register',
@@ -19,17 +19,6 @@ export interface Credentials {
 export interface RegisterPayload extends Credentials {
   firstName: string;
   lastName: string;
-}
-
-/** Profil renvoyé par GET /auth/user/me (UserDetails côté back). */
-interface MeResponse {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  elo: number;
-  bio: string | null;
-  createdAt: string;
 }
 
 /** Ouvre une session : le back pose les cookies access_token et refresh_token. */
@@ -53,14 +42,6 @@ export const logout = async (): Promise<void> => {
 };
 
 export const fetchMe = async (): Promise<User> => {
-  const { data } = await axiosInstance.get<ApiSuccess<MeResponse>>(AUTH_ROUTES.me);
-  const { id, email, firstName, lastName, elo, bio } = data.data;
-  return {
-    id,
-    email,
-    firstName,
-    lastName,
-    elo,
-    bio,
-  };
+  const { data } = await axiosInstance.get<ApiSuccess<UserResponse>>(AUTH_ROUTES.me);
+  return toUser(data.data);
 };

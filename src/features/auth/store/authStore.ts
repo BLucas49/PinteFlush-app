@@ -12,12 +12,10 @@ interface AuthState {
   user: User | null;
   /** Au démarrage : restaure la session si les cookies sont encore valides. */
   bootstrap: () => Promise<void>;
-  /** Rejette avec une AppError si les identifiants sont refusés. */
   signIn: (credentials: Credentials) => Promise<void>;
-  /** Crée le compte puis ouvre la session. Rejette avec une AppError en cas d'échec. */
   signUp: (payload: RegisterPayload) => Promise<void>;
   signOut: () => Promise<void>;
-  /** Efface la session locale sans appeler le back (session expirée). */
+  setUser: (user: User) => void;
   clearSession: () => void;
 }
 
@@ -72,6 +70,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       get().clearSession();
     }
   },
+  setUser: (user) => set({ user }),
   clearSession: () =>
     set({
       status: 'unauthenticated',

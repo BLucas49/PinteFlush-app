@@ -36,6 +36,9 @@ interface AppInputProps {
   onSubmitEditing?: TextInputProps['onSubmitEditing'];
   /** `submit` garde le clavier ouvert (champ suivant), `blurAndSubmit` le ferme. */
   submitBehavior?: TextInputProps['submitBehavior'];
+  /** Champ sur plusieurs lignes (ex. bio). */
+  multiline?: boolean;
+  maxLength?: number;
 }
 
 export const AppInput = ({
@@ -53,11 +56,13 @@ export const AppInput = ({
   returnKeyType,
   onSubmitEditing,
   submitBehavior,
+  multiline,
+  maxLength,
 }: AppInputProps) => {
   const { colors, radii, spacing, typography } = useTheme();
   // Un champ mot de passe est masqué par défaut, l'œil permet de l'afficher
   const [hidden, setHidden] = useState(true);
-  const inputStyle = [typography.body, styles.input, { color: colors.textPrimary }];
+  const inputStyle = [typography.body, styles.input, multiline && styles.multiline, { color: colors.textPrimary }];
   const fieldStyle = [
     styles.field,
     {
@@ -94,6 +99,8 @@ export const AppInput = ({
           autoCapitalize={autoCapitalize}
           autoComplete={autoComplete}
           aria-invalid={!!error}
+          multiline={multiline}
+          maxLength={maxLength}
         />
         {secureTextEntry ? (
           <Pressable
@@ -140,5 +147,9 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     paddingVertical: 12,
+  },
+  multiline: {
+    minHeight: 96,
+    textAlignVertical: 'top',
   },
 });

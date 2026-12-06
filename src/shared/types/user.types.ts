@@ -5,4 +5,5 @@ export interface User {
   lastName: string;
   elo: number;
   bio: string | null;
+  avatarUrl: string | null;
 }
