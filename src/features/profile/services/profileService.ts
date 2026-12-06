@@ -33,3 +33,11 @@ export const deleteAvatar = async (): Promise<User> => {
   const { data } = await axiosInstance.delete<ApiSuccess<UserResponse>>(PROFILE_ROUTES.avatar);
   return toUser(data.data);
 };
+
+/**
+ * Supprime définitivement le compte (mot de passe requis). Le back efface aussi les cookies de session.
+ * Mot de passe incorrect : 403 (pas 401, qui déclencherait un renouvellement de session).
+ */
+export const deleteAccount = async (password: string): Promise<void> => {
+  await axiosInstance.delete(PROFILE_ROUTES.me, { data: { password } });
+};

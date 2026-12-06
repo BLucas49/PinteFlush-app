@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
 import { MenuItem } from '@/shared/components/MenuItem';
@@ -14,7 +14,22 @@ const ProfileScreen = () => {
   const { colors, spacing, typography } = useTheme();
   const navigation = useNavigation();
   const user = useAuthStore((s) => s.user);
+  const signOut = useAuthStore((s) => s.signOut);
   const initials = getInitials(user?.firstName ?? '', user?.lastName ?? '');
+
+  const confirmSignOut = () =>
+    Alert.alert('Se déconnecter ?', 'Vous devrez saisir à nouveau vos identifiants.', [
+      {
+        text: 'Annuler',
+        style: 'cancel',
+      },
+      {
+        text: 'Se déconnecter',
+        style: 'destructive',
+        // Le navigateur racine bascule sur l'écran de connexion
+        onPress: () => void signOut(),
+      },
+    ]);
 
   return (
     <ScrollView
@@ -64,6 +79,21 @@ const ProfileScreen = () => {
           title="Préférences"
           description="Thème, permissions et CGU"
           onPress={() => navigation.navigate('App', { screen: 'Preferences' })}
+        />
+      </View>
+
+      <View style={{ gap: spacing.sm }}>
+        <MenuItem
+          icon="logout"
+          title="Se déconnecter"
+          description="Fermer la session sur cet appareil et les autres"
+          onPress={confirmSignOut}
+        />
+        <MenuItem
+          icon="account-remove-outline"
+          title="Supprimer mon compte"
+          description="Effacer définitivement votre profil et vos parties"
+          onPress={() => navigation.navigate('App', { screen: 'DeleteAccount' })}
         />
       </View>
     </ScrollView>
