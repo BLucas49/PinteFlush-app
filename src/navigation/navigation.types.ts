@@ -8,6 +8,7 @@ export type RootStackParamList = {
 export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
+  Terms: undefined;
 };
 
 export type MainTabParamList = {
@@ -15,20 +16,25 @@ export type MainTabParamList = {
   History: undefined;
   Leaderboard: undefined;
   Profile: undefined;
-  Settings: undefined;
 };
 
 export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
-  Lobby: undefined;
   Scanner: undefined;
-  WaitingRoom: { roomId: string };
+  /** Salle d'attente d'une partie, aussi ouverte par le deep link pinteflush://lobby/<code>. */
+  WaitingRoom: { code: string };
+  /** `roomId` = code d'invitation de la partie. */
   Game: { roomId: string };
   GameOver: { roomId: string };
   HistoryMap: undefined;
   GameDetail: { gameId: string };
   PermissionsExplainer: undefined;
   Legal: undefined;
+  Terms: undefined;
+  EditAvatar: undefined;
+  EditInfo: undefined;
+  DeleteAccount: undefined;
+  Preferences: undefined;
 };
 
 declare global {

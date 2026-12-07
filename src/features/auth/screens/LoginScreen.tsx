@@ -1,52 +1,112 @@
-import { View } from 'react-native';
+import { Link } from '@react-navigation/native';
+import { useRef } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/shared/components/AppButton';
-import { PlaceholderScreen } from '@/shared/components/PlaceholderScreen';
+import { AppInput, type AppInputRef } from '@/shared/components/AppInput';
+import { Logo } from '@/shared/components/Logo';
 import { useTheme } from '@/shared/hooks/useTheme';
 
-import { useAuthStore } from '../store/authStore';
+import { useLogin } from '../hooks/useLogin';
 
 const LoginScreen = () => {
-  const { spacing } = useTheme();
-  const signIn = useAuthStore((s) => s.signIn);
-
-  const handleSignIn = () =>
-    signIn({
-      token: 'dev-token',
-      user: {
-        id: 'dev',
-        username: 'Testeur',
-      },
-    });
+  const { colors } = useTheme();
+  const { email, setEmail, password, setPassword, emailError, passwordError, isSubmitting, error, submit } = useLogin();
+  const passwordRef = useRef<AppInputRef>(null);
 
   return (
-    <PlaceholderScreen title="Connexion">
-      <View
-        style={{
-          gap: spacing.sm,
-          alignSelf: 'stretch',
-          paddingHorizontal: spacing.lg,
-        }}
-      >
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: spacing.sm,
-          }}
-        >
-          <AppButton style={{ flex: 1 }} onPress={handleSignIn}>
-            Suivre 50
-          </AppButton>
-          <AppButton style={{ flex: 1 }} variant="secondary" onPress={handleSignIn}>
-            Modifier
-          </AppButton>
-          <AppButton style={{ flex: 1 }} variant="tonal" onPress={handleSignIn}>
-            Se coucher
-          </AppButton>
-        </View>
+    <View style={styles.main}>
+      <Logo />
+      <Text style={[styles.title, { color: colors.textPrimary }]}>Connexion</Text>
+      <View style={styles.form}>
+        <AppInput
+          label="Email"
+          value={email}
+          setValue={setEmail}
+          placeholder="Ex. john.doe@gmail.com"
+          keyboard="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          error={emailError}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+        />
+        <AppInput
+          ref={passwordRef}
+          label="Mot de passe"
+          value={password}
+          setValue={setPassword}
+          placeholder="Ex. UnSuperJeuDePokerEnAR"
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="current-password"
+          error={passwordError}
+          returnKeyType="done"
+          submitBehavior="blurAndSubmit"
+          onSubmitEditing={submit}
+        />
+        {error && <Text style={{ color: colors.danger }}>{error}</Text>}
       </View>
-    </PlaceholderScreen>
+      <View style={styles.container_validation}>
+        <AppButton onPress={submit} loading={isSubmitting} disabled={isSubmitting} style={{ width: '100%' }}>
+          Se connecter
+        </AppButton>
+        <View style={styles.container_delimiter}>
+          <View style={[styles.line, { backgroundColor: colors.border }]} />
+          <Text style={[styles.text, { color: colors.textSecondary }]}>Ou</Text>
+          <View style={[styles.line, { backgroundColor: colors.border }]} />
+        </View>
+
+        <Link screen="Auth" params={{ screen: 'Register' }}>
+          Créer un compte
+        </Link>
+      </View>
+    </View>
   );
 };
 
+const styles = StyleSheet.create({
+  main: {
+    flex: 1,
+    padding: 15,
+    paddingBottom: 100,
+    paddingTop: 50,
+    flexDirection: 'column',
+    alignContent: 'center',
+    justifyContent: 'space-between',
+  },
+  container_logo: {
+    flexDirection: 'row',
+    gap: 5,
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 32,
+    flexDirection: 'row',
+    fontWeight: 600,
+  },
+  form: {
+    gap: 25,
+    flexDirection: 'column',
+  },
+  container_delimiter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 15,
+  },
+  line: {
+    flex: 1,
+    height: 2,
+  },
+  text: {
+    fontSize: 15,
+  },
+  container_validation: {
+    flexDirection: 'column',
+    gap: 25,
+    alignItems: 'center',
+  },
+});
 export default LoginScreen;

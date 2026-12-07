@@ -9,13 +9,11 @@ import { PlaceholderScreen } from '@/shared/components/PlaceholderScreen';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { DARK_COLORS, LIGHT_COLORS } from '@/shared/styles/tokens/COLORS';
 
+import { extractGameCode } from '../utils/gameCode';
+
 const FRAME_SIZE = 260;
 const CORNER_SIZE = 28;
 const CORNER_WIDTH = 3;
-const CODE_PATTERN = /([A-Z0-9]{6})$/i; // code à redéfinir si le format change (ex. code à 8 caractères, avec tirets, etc.)
-
-const extractCode = (data: string) => data.trim().match(CODE_PATTERN)?.[1]?.toUpperCase() ?? null;
-
 const ScannerScreen = () => {
   const { colors, radii, spacing, typography } = useTheme();
   const navigation = useNavigation();
@@ -28,13 +26,14 @@ const ScannerScreen = () => {
     if (scanned.current) {
       return;
     }
-    const roomId = extractCode(data);
-    if (!roomId) {
+    // Le QR code de la salle d'attente contient le deep link « pinteflush://lobby/<code> »
+    const code = extractGameCode(data);
+    if (!code) {
       setInvalid(true);
       return;
     }
     scanned.current = true;
-    navigation.dispatch(StackActions.replace('WaitingRoom', { roomId }));
+    navigation.dispatch(StackActions.replace('WaitingRoom', { code }));
   };
 
   const renderCamera = () => {

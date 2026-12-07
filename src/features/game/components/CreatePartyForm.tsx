@@ -3,15 +3,16 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AppButton } from '@/shared/components/AppButton';
-import { useGeocoding } from '@/shared/hooks/useGeocoding';
 import { useTheme } from '@/shared/hooks/useTheme';
+
+import { useCreateParty } from '../hooks/useCreateParty';
 
 const MIN_SEATS = 2;
 const MAX_SEATS = 3;
 
 export function CreatePartyForm() {
   const { colors, radii, spacing, typography } = useTheme();
-  const { coordinates, error, loading, geocode } = useGeocoding();
+  const { coordinates, error, loading, requestPermission, submit } = useCreateParty();
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [players, setPlayers] = useState(3);
@@ -70,6 +71,7 @@ export function CreatePartyForm() {
             style={input}
             value={address}
             onChangeText={setAddress}
+            onFocus={requestPermission}
             placeholder="Club Montmartre · Paris 9e"
             placeholderTextColor={colors.border}
             returnKeyType="done"
@@ -108,7 +110,7 @@ export function CreatePartyForm() {
       </View>
 
       <AppButton
-        onPress={() => geocode(address.trim())}
+        onPress={() => submit(name.trim(), address.trim(), players)}
         disabled={!canSubmit}
         loading={loading}
         style={{ marginTop: spacing.md }}
