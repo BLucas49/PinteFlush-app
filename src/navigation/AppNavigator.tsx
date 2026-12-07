@@ -1,7 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { GameOverScreen, GameScreen, ScannerScreen, WaitingRoomScreen } from '@/features/game';
-import { GameDetailScreen, HistoryMapScreen } from '@/features/history';
 import { DeleteAccountScreen, EditAvatarScreen, EditInfoScreen } from '@/features/profile';
 import { SettingsScreen, TermsScreen } from '@/features/settings';
 
@@ -32,8 +31,6 @@ const AppNavigator = () => (
         gestureEnabled: false,
       }}
     />
-    <Stack.Screen name="HistoryMap" component={HistoryMapScreen} options={{ title: 'Carte des parties' }} />
-    <Stack.Screen name="GameDetail" component={GameDetailScreen} options={{ title: 'Détail de la partie' }} />
     <Stack.Screen name="Terms" component={TermsScreen} options={{ title: "Conditions d'utilisation" }} />
     <Stack.Screen name="EditAvatar" component={EditAvatarScreen} options={{ title: 'Photo de profil' }} />
     <Stack.Screen name="EditInfo" component={EditInfoScreen} options={{ title: 'Mes informations' }} />

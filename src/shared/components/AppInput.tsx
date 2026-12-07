@@ -86,6 +86,7 @@ export const AppInput = ({
       <View style={fieldStyle}>
         <TextInput
           ref={ref}
+          accessibilityLabel={label}
           style={inputStyle}
           returnKeyType={returnKeyType}
           onSubmitEditing={onSubmitEditing}
