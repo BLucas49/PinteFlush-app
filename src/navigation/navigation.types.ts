@@ -12,8 +12,8 @@ export type AuthStackParamList = {
 };
 
 export type MainTabParamList = {
+  None: undefined;
   Lobby: undefined;
-  History: undefined;
   Leaderboard: undefined;
   Profile: undefined;
 };
