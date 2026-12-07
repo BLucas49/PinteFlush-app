@@ -3,22 +3,36 @@ import { useEffect, useState } from 'react';
 
 import { getUserLngLat } from '../services/userLocation';
 
-export function useUserLngLat() {
-  const [lngLat, setLngLat] = useState<LngLat | null>(null);
+export interface UserLngLatState {
+  lngLat: LngLat | null;
+  resolved: boolean;
+}
+
+export function useUserLngLat(): UserLngLatState {
+  const [state, setState] = useState<UserLngLatState>({
+    lngLat: null,
+    resolved: false,
+  });
 
   useEffect(() => {
     let active = true;
-    getUserLngLat()
-      .then((value) => {
-        if (active) {
-          setLngLat(value);
-        }
+    void getUserLngLat()
+      .catch((error: unknown) => {
+        console.warn('Position indisponible', error);
+        return null;
       })
-      .catch((error: unknown) => console.warn('Position indisponible', error));
+      .then((lngLat) => {
+        if (active) {
+          setState({
+            lngLat,
+            resolved: true,
+          });
+        }
+      });
     return () => {
       active = false;
     };
   }, []);
 
-  return lngLat;
+  return state;
 }

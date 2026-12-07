@@ -4,7 +4,6 @@ import { Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LobbyScreen } from '@/features/game';
-import { HistoryScreen } from '@/features/history';
 import { LeaderboardScreen } from '@/features/leaderboard';
 import { ProfileScreen } from '@/features/profile';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -18,20 +17,20 @@ type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
 const TABS: { name: keyof MainTabParamList; title: string; icon: IconName; component: React.ComponentType }[] = [
   {
-    name: 'Lobby',
+    name: 'None',
     title: 'Accueil',
     icon: 'home-outline',
+    component: () => null,
+  },
+  {
+    name: 'Lobby',
+    title: 'Jouer',
+    icon: 'cards-spade-outline',
     component: LobbyScreen,
   },
   {
-    name: 'History',
-    title: 'Historique',
-    icon: 'clock-outline',
-    component: HistoryScreen,
-  },
-  {
     name: 'Leaderboard',
-    title: 'Classement',
+    title: 'Club',
     icon: 'trophy-outline',
     component: LeaderboardScreen,
   },

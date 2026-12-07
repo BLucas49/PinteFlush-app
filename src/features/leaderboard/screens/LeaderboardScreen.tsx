@@ -1,15 +1,19 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { useAuthStore } from '@/features/auth';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { ErrorState } from '@/shared/components/ErrorState';
+import { LoadingState } from '@/shared/components/LoadingState';
 import { SegmentedToggle, type SegmentedToggleOption } from '@/shared/components/SegmentedToggle';
 import { useTheme } from '@/shared/hooks/useTheme';
 
 import { LeaderboardPlayerRow } from '../components/LeaderboardPlayerRow';
 import { PlayingFieldsMap } from '../components/PlayingFieldsMap';
 import { useLeaderboard } from '../hooks/useLeaderboard';
+import { usePlayingFields } from '../hooks/usePlayingFields';
+import { useUserLngLat } from '../hooks/useUserLngLat';
 
 type ClubMode = 'leaderboard' | 'history';
 
@@ -26,30 +30,85 @@ const MODES = [
   },
 ] as const satisfies readonly [SegmentedToggleOption, SegmentedToggleOption];
 
-const PREVIEW_COUNT = 5;
-
 const LeaderboardScreen = () => {
   const { colors, radii, spacing, typography } = useTheme();
-  const { periodLabel, players, fields } = useLeaderboard();
   const [mode, setMode] = useState<ClubMode>('leaderboard');
-  const [showAll, setShowAll] = useState(false);
+  const userId = useAuthStore((s) => s.user?.id);
+  const userLocation = useUserLngLat();
+  const { fields, refresh: refreshFields } = usePlayingFields(userLocation);
+  const { players, me, total, hasMore, status, isRefreshing, isLoadingMore, refresh, loadMore } = useLeaderboard();
 
-  const visiblePlayers = showAll ? players : players.slice(0, PREVIEW_COUNT);
-  const canExpand = players.length > PREVIEW_COUNT;
+  const isMeInList = players.some((player) => player.id === me?.id);
+  const showPinnedMe = me !== null && !isMeInList;
 
   const sectionTitle = [typography.heading, { color: colors.textPrimary }];
   const columnLabel = [typography.navigation, styles.columnLabel, { color: colors.textSecondary }];
 
+  const onRefresh = () => {
+    void refresh();
+    void refreshFields();
+  };
+
+  const renderRanking = () => {
+    if (status === 'loading') {
+      return <LoadingState label="Chargement du classement…" />;
+    }
+    if (status === 'error') {
+      return <ErrorState message="Impossible de charger le classement." onRetry={() => void refresh()} />;
+    }
+    return (
+      <>
+        <FlatList
+          style={styles.root}
+          data={players}
+          keyExtractor={(player) => player.id}
+          renderItem={({ item }) => <LeaderboardPlayerRow player={item} isCurrentUser={item.id === userId} />}
+          showsVerticalScrollIndicator={false}
+          onEndReached={hasMore ? () => void loadMore() : undefined}
+          onEndReachedThreshold={0.5}
+          ListEmptyComponent={<EmptyState message="Aucun joueur classé pour l'instant." />}
+          ListFooterComponent={
+            isLoadingMore ? (
+              <ActivityIndicator color={colors.actionPrimary} style={{ paddingVertical: spacing.compact }} />
+            ) : undefined
+          }
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={onRefresh}
+              colors={[colors.actionPrimary]}
+              tintColor={colors.actionPrimary}
+            />
+          }
+        />
+        {showPinnedMe && (
+          <View
+            style={[
+              styles.pinned,
+              {
+                borderTopColor: colors.border,
+                paddingTop: spacing.xs,
+                gap: spacing.xs,
+              },
+            ]}
+          >
+            <LeaderboardPlayerRow player={me} isCurrentUser />
+          </View>
+        )}
+      </>
+    );
+  };
+
   return (
-    <SafeAreaView edges={['top']} style={[styles.root, { backgroundColor: colors.background }]}>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.root,
           {
             paddingHorizontal: spacing.lg,
-            paddingTop: spacing.lg,
+            paddingTop: spacing.sm,
             paddingBottom: spacing.md,
-            gap: spacing.lg,
+            gap: spacing.md,
           },
         ]}
       >
@@ -66,35 +125,23 @@ const LeaderboardScreen = () => {
 
         {mode === 'leaderboard' && (
           <>
-            <View style={{ gap: spacing.compact }}>
+            <View style={{ gap: spacing.sm }}>
               <Text accessibilityRole="header" style={sectionTitle}>
                 Nos terrains de jeu
               </Text>
-              <PlayingFieldsMap fields={fields} />
+              <PlayingFieldsMap fields={fields} userLngLat={userLocation.lngLat} />
             </View>
 
-            <View style={[styles.root, { gap: spacing.compact }]}>
+            <View style={[styles.root, { gap: spacing.sm }]}>
               <View style={styles.sectionHeader}>
                 <Text accessibilityRole="header" style={sectionTitle}>
                   Le classement
                 </Text>
-                {/* TODO : ouvrir un sélecteur de période une fois l'API branchée */}
-                <View
-                  style={[
-                    styles.periodChip,
-                    {
-                      gap: spacing.xs,
-                      paddingHorizontal: spacing.compact,
-                      paddingVertical: spacing.xs,
-                      borderRadius: radii.full,
-                      borderColor: colors.border,
-                      backgroundColor: colors.surface,
-                    },
-                  ]}
-                >
-                  <Text style={[typography.action, { color: colors.textPrimary }]}>{periodLabel}</Text>
-                  <MaterialCommunityIcons name="chevron-down" size={16} color={colors.textPrimary} />
-                </View>
+                {status === 'ready' && total > 0 && (
+                  <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                    {total} joueur{total > 1 ? 's' : ''}
+                  </Text>
+                )}
               </View>
 
               <View
@@ -118,45 +165,16 @@ const LeaderboardScreen = () => {
                   ]}
                 >
                   <Text style={columnLabel}>JOUEUR</Text>
-                  <Text style={columnLabel}>POINTS / ÉVOL.</Text>
+                  <Text style={columnLabel}>POINTS</Text>
                 </View>
 
-                <FlatList
-                  data={visiblePlayers}
-                  keyExtractor={(player) => player.id}
-                  renderItem={({ item }) => <LeaderboardPlayerRow player={item} />}
-                  showsVerticalScrollIndicator={false}
-                  ListFooterComponent={
-                    canExpand ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => setShowAll((value) => !value)}
-                        style={[
-                          styles.seeAll,
-                          {
-                            gap: spacing.xs,
-                            paddingVertical: spacing.compact,
-                          },
-                        ]}
-                      >
-                        <Text style={[typography.action, { color: colors.actionPrimary }]}>
-                          {showAll ? 'Voir moins' : `Voir les ${players.length} joueurs`}
-                        </Text>
-                        <MaterialCommunityIcons
-                          name={showAll ? 'chevron-up' : 'arrow-right'}
-                          size={16}
-                          color={colors.actionPrimary}
-                        />
-                      </Pressable>
-                    ) : undefined
-                  }
-                />
+                {renderRanking()}
               </View>
             </View>
           </>
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -172,13 +190,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  periodChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-  },
   card: {
-    flexShrink: 1,
+    flex: 1,
+    overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
   },
   columns: {
@@ -189,11 +203,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     letterSpacing: 0.5,
   },
-  seeAll: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  pinned: { borderTopWidth: StyleSheet.hairlineWidth },
 });
 
 export default LeaderboardScreen;

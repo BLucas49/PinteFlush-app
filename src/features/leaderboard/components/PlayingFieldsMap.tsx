@@ -1,19 +1,19 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Camera, type InitialViewState, Map, Marker, UserLocation } from '@maplibre/maplibre-react-native';
+import { Camera, type InitialViewState, type LngLat, Map, Marker, UserLocation } from '@maplibre/maplibre-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useMapStyle } from '@/shared/hooks/useMapStyle';
 import { useTheme } from '@/shared/hooks/useTheme';
 
-import { useUserLngLat } from '../hooks/useUserLngLat';
 import type { PlayingField } from '../types/leaderboard.types';
 
 interface PlayingFieldsMapProps {
   fields: PlayingField[];
+  userLngLat: LngLat | null;
   onFieldPress?: (field: PlayingField) => void;
 }
 
-const MAP_HEIGHT = 200;
+const MAP_HEIGHT = 160;
 const MARKER_SIZE = 32;
 
 // Centre sur Nantes par défaut
@@ -22,10 +22,9 @@ const DEFAULT_VIEW: InitialViewState = {
   zoom: 12,
 };
 
-export function PlayingFieldsMap({ fields, onFieldPress }: PlayingFieldsMapProps) {
+export function PlayingFieldsMap({ fields, userLngLat, onFieldPress }: Readonly<PlayingFieldsMapProps>) {
   const { colors, radii, typography } = useTheme();
   const mapStyle = useMapStyle();
-  const userLngLat = useUserLngLat();
 
   return (
     <View

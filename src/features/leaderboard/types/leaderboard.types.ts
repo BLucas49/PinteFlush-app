@@ -5,11 +5,16 @@ export interface LeaderboardPlayer {
   rank: number;
   firstName: string;
   lastName: string;
+  elo: number;
   gamesPlayed: number;
-  points: number;
-  // Places gagnées (> 0) ou perdues (< 0) depuis la période précédente
-  trend: number;
-  isCurrentUser?: boolean;
+  avatarUrl: string | null;
+}
+
+export interface LeaderboardPage {
+  players: LeaderboardPlayer[];
+  me: LeaderboardPlayer | null;
+  total: number;
+  nextTo: number | null;
 }
 
 export interface PlayingField {
@@ -17,4 +22,10 @@ export interface PlayingField {
   name: string;
   lngLat: LngLat;
   gamesCount: number;
+}
+
+export interface PlayingFieldsQuery {
+  limit: number;
+  radiusKm: number;
+  center: LngLat | null;
 }
