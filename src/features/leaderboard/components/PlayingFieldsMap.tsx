@@ -97,6 +97,19 @@ export function PlayingFieldsMap({ fields, userLngLat, onFieldPress }: Readonly<
           </Marker>
         ))}
       </Map>
+      <Text
+        style={[
+          typography.caption,
+          styles.attribution,
+          {
+            color: colors.textSecondary,
+            backgroundColor: colors.surface,
+          },
+        ]}
+        accessibilityLabel="Données cartographiques OpenStreetMap, tuiles OpenFreeMap"
+      >
+        © OpenStreetMap · OpenFreeMap
+      </Text>
     </View>
   );
 }
@@ -128,4 +141,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeLabel: { fontWeight: '700' },
+  attribution: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 4,
+    fontSize: 10,
+    opacity: 0.85,
+  },
 });

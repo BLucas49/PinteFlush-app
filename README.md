@@ -79,8 +79,24 @@ New-NetFirewallRule -DisplayName "PinteFlush back 2567" -Direction Inbound -Prot
 Les variables `EXPO_PUBLIC_*` sont figées au bundle : après une modification de
 `.env`, relancer Metro avec `npx expo start --dev-client --clear`.
 
-En mode dev, l'écran de connexion propose un bouton « Connexion factice » le
-temps que l'API d'authentification soit branchée.
+## Build de l'APK
+
+APK Android installable (sans serveur Metro), via EAS dans le cloud :
+
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
+
+Ou localement (JDK 17 + Android SDK requis) :
+
+```bash
+npx expo prebuild -p android --clean
+cd android && ./gradlew assembleRelease
+# APK : android/app/build/outputs/apk/release/app-release.apk
+```
+
+Les `EXPO_PUBLIC_*` étant figées au build, renseigner dans `.env` l'URL du
+backend joignable par les téléphones avant de lancer le build.
 
 ## Qualité
 
@@ -129,10 +145,12 @@ Créer uniquement les dossiers utiles.
 ### Navigation
 
 `RootNavigator` choisit `Auth` / `App` selon `authStore.status`. `MainTabs`
-(Accueil, Historique, Classement, Profil, Réglages) vit dans `AppStack` avec les
-écrans de partie et les modales.
+(Accueil, Jouer, Club — classement, historique et carte —, Profil) vit dans
+`AppStack` avec les écrans de partie (scan, salle d'attente, partie RA, fin de
+partie) et les écrans de profil / réglages.
 
-Contrat avec le back : [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
+Deep link d'invitation : `pinteflush://lobby/<CODE>` ouvre directement la salle
+d'attente de la partie (après connexion si besoin).
 
 ## Conventions Git
 
@@ -144,9 +162,28 @@ Hooks Husky (mêmes conventions que PinteFlush-back) :
 
 ## Tests
 
-Aucun test pour le moment : seul le setup est en place (`jest.config.js`,
-`jest.setup.ts`). `npm test` lance Jest + React Native Testing Library (API
-asynchrone : `await render`, `await fireEvent.press`).
+```bash
+npm test               # tous les tests, une seule commande (aussi lancée en CI)
+npm run test:coverage  # avec rapport de couverture
+```
+
+Jest + React Native Testing Library 14 (API asynchrone : `await render`,
+`await fireEvent.press`). Les tests sont placés à côté du code (`*.test.ts(x)`)
+:
+
+- **Unitaires** : utilitaires et validation (`gameCode`, `legalActions`,
+  `mapping`, `formatGame`, `base64`, validation du profil), services avec API
+  simulée (`historyService`, `leaderboardService`).
+- **Intégration** : parcours de connexion complet
+  (`src/navigation/AuthNavigator.test.tsx` : navigation réelle, store zustand
+  réel, API simulée — validation, succès, refus serveur, lien vers
+  l'inscription).
+- **Composants** : `GameSummaryCard`, hooks branchés sur l'API simulée
+  (`useGameHistory`, `useLeaderboard`).
+
+Les capacités natives et réseau (position, caméra, RA, client Colyseus, API)
+sont isolées dans les dossiers `services/` des features pour être substituées
+dans les tests.
 
 ## Crédits
 
@@ -154,7 +191,39 @@ Cartes © contributeurs OpenStreetMap, tuiles OpenFreeMap.
 
 ## Règles du jeu
 
-À définir.
+PinteFlush est un **Texas Hold'em No Limit** de 2 à 3 joueurs réunis au même
+endroit. Chacun voit la table de poker posée en réalité augmentée sur une
+surface plane devant lui ; le serveur de jeu (Colyseus) détient l'état de la
+partie et applique les règles, les téléphones n'envoient que des intentions.
+
+**Lancer une partie**
+
+1. Un joueur crée la partie : un QR code (lien `pinteflush://lobby/<CODE>`)
+   s'affiche.
+2. Les autres le scannent depuis « Rejoindre une partie » et arrivent dans la
+   salle d'attente.
+3. L'hôte lance la partie ; chaque joueur pose la table en RA.
+
+**Déroulement**
+
+- Chaque joueur commence avec **1 000 jetons**. Blindes : **10 / 20**.
+- À chaque main : 2 cartes privées par joueur, puis flop (3 cartes), turn et
+  river, avec un tour d'enchères avant chaque étape.
+- À son tour, un joueur peut **se coucher**, **checker**, **suivre** ou
+  **relancer** (au moins la grosse blinde ou la dernière relance) ; tapis
+  possible.
+- Chaque tour dure **30 s** : sans action, le joueur checke si c'est possible,
+  sinon il se couche.
+- Au showdown, la meilleure combinaison de 5 cartes remporte le pot (pots
+  secondaires gérés en cas de tapis).
+- Un joueur sans jetons est éliminé ; **le dernier joueur avec des jetons gagne
+  la partie**.
+- Un joueur déconnecté a **30 s** pour revenir avant d'être considéré comme
+  ayant abandonné.
+
+**Classement** : à la fin de la partie, le classement final met à jour le score
+**ELO** de chaque joueur (facteur K = 32), visible dans le profil et le
+classement global.
 
 ## Problèmes
 

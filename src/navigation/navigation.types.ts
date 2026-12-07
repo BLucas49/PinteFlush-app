@@ -26,10 +26,6 @@ export type AppStackParamList = {
   /** `roomId` = code d'invitation de la partie. */
   Game: { roomId: string };
   GameOver: { roomId: string };
-  HistoryMap: undefined;
-  GameDetail: { gameId: string };
-  PermissionsExplainer: undefined;
-  Legal: undefined;
   Terms: undefined;
   EditAvatar: undefined;
   EditInfo: undefined;
