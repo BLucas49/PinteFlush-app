@@ -15,6 +15,9 @@ interface PlayingFieldsMapProps {
 
 const MAP_HEIGHT = 160;
 const MARKER_SIZE = 32;
+// Autour de moi : assez large pour voir les terrains du rayon de 1 km
+const USER_ZOOM = 13;
+const CAMERA_DURATION_MS = 600;
 
 // Centre sur Nantes par défaut
 const DEFAULT_VIEW: InitialViewState = {
@@ -45,7 +48,15 @@ export function PlayingFieldsMap({ fields, userLngLat, onFieldPress }: Readonly<
         compass={false}
         logo={false}
       >
-        <Camera initialViewState={DEFAULT_VIEW} />
+        {/* Démarre sur Nantes, puis se centre sur moi dès que ma position est connue */}
+        <Camera
+          initialViewState={DEFAULT_VIEW}
+          {...(userLngLat && {
+            center: userLngLat,
+            zoom: USER_ZOOM,
+            duration: CAMERA_DURATION_MS,
+          })}
+        />
         {userLngLat && <UserLocation />}
         {fields.map((field) => (
           <Marker

@@ -20,6 +20,7 @@ export interface LeaderboardPage {
 export interface PlayingField {
   id: string;
   name: string;
+  lastGameId: string;
   lngLat: LngLat;
   gamesCount: number;
 }

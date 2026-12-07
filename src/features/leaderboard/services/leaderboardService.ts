@@ -11,6 +11,7 @@ export const LEADERBOARD_ROUTES = {
 interface PlayingFieldResponse {
   id: string;
   name: string;
+  lastGameId: string;
   location: { latitude: number; longitude: number };
   gamesCount: number;
 }
@@ -31,9 +32,10 @@ export const fetchPlayingFields = async ({ limit, radiusKm, center }: PlayingFie
     : { limit };
   const { data } = await axiosInstance.get<ApiSuccess<PlayingFieldResponse[]>>(LEADERBOARD_ROUTES.fields, { params });
 
-  return data.data.map(({ id, name, location, gamesCount }) => ({
+  return data.data.map(({ id, name, lastGameId, location, gamesCount }) => ({
     id,
     name,
+    lastGameId,
     lngLat: [location.longitude, location.latitude],
     gamesCount,
   }));

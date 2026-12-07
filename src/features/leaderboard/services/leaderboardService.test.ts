@@ -36,6 +36,7 @@ describe('leaderboardService', () => {
       {
         id: 'g1',
         name: 'Le Monday Club',
+        lastGameId: 'g3',
         location: {
           latitude: 47.2205,
           longitude: -1.556,
@@ -62,6 +63,7 @@ describe('leaderboardService', () => {
       {
         id: 'g1',
         name: 'Le Monday Club',
+        lastGameId: 'g3',
         lngLat: [-1.556, 47.2205],
         gamesCount: 3,
       },

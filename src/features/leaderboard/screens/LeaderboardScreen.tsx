@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
+import { GameHistoryList, GameSummaryModal } from '@/features/history';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { LoadingState } from '@/shared/components/LoadingState';
@@ -33,6 +34,7 @@ const MODES = [
 const LeaderboardScreen = () => {
   const { colors, radii, spacing, typography } = useTheme();
   const [mode, setMode] = useState<ClubMode>('leaderboard');
+  const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const userId = useAuthStore((s) => s.user?.id);
   const userLocation = useUserLngLat();
   const { fields, refresh: refreshFields } = usePlayingFields(userLocation);
@@ -121,7 +123,7 @@ const LeaderboardScreen = () => {
 
         <SegmentedToggle options={MODES} value={mode} onChange={(value) => setMode(value as ClubMode)} />
 
-        {mode === 'history' && <EmptyState message="L'historique des parties arrive bientôt." />}
+        {mode === 'history' && <GameHistoryList />}
 
         {mode === 'leaderboard' && (
           <>
@@ -129,7 +131,11 @@ const LeaderboardScreen = () => {
               <Text accessibilityRole="header" style={sectionTitle}>
                 Nos terrains de jeu
               </Text>
-              <PlayingFieldsMap fields={fields} userLngLat={userLocation.lngLat} />
+              <PlayingFieldsMap
+                fields={fields}
+                userLngLat={userLocation.lngLat}
+                onFieldPress={(field) => setSelectedGameId(field.lastGameId)}
+              />
             </View>
 
             <View style={[styles.root, { gap: spacing.sm }]}>
@@ -174,6 +180,8 @@ const LeaderboardScreen = () => {
           </>
         )}
       </View>
+
+      <GameSummaryModal gameId={selectedGameId} onClose={() => setSelectedGameId(null)} />
     </View>
   );
 };
