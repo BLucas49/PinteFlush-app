@@ -12,12 +12,11 @@ const MAX_SEATS = 3;
 
 export function CreatePartyForm() {
   const { colors, radii, spacing, typography } = useTheme();
-  const { coordinates, error, loading, requestPermission, submit } = useCreateParty();
+  const { error, loading, submit } = useCreateParty();
   const [name, setName] = useState('');
-  const [address, setAddress] = useState('');
   const [players, setPlayers] = useState(3);
 
-  const canSubmit = name.trim().length > 0 && address.trim().length > 0 && !loading;
+  const canSubmit = name.trim().length > 0 && !loading;
 
   const label = [
     typography.caption,
@@ -37,9 +36,7 @@ export function CreatePartyForm() {
     },
   ];
   const input = [typography.body, styles.input, { color: colors.textPrimary }];
-  const infos = coordinates
-    ? `Lieu trouvé : ${coordinates.latitude.toFixed(5)}, ${coordinates.longitude.toFixed(5)}`
-    : 'Un code à partager sera créé avec votre partie.';
+  const infos = 'Le lieu de la partie sera la position GPS moyenne des joueurs.';
   const stepperButton = [
     styles.stepperButton,
     {
@@ -59,24 +56,8 @@ export function CreatePartyForm() {
             onChangeText={setName}
             placeholder="Le Monday Club"
             placeholderTextColor={colors.border}
-            returnKeyType="next"
-          />
-        </View>
-      </View>
-
-      <View>
-        <Text style={label}>Lieu de rendez-vous</Text>
-        <View style={field}>
-          <TextInput
-            style={input}
-            value={address}
-            onChangeText={setAddress}
-            onFocus={requestPermission}
-            placeholder="Club Montmartre · Paris 9e"
-            placeholderTextColor={colors.border}
             returnKeyType="done"
           />
-          <MaterialCommunityIcons name="map-marker-outline" size={20} color={colors.actionPrimary} />
         </View>
       </View>
 
@@ -110,7 +91,7 @@ export function CreatePartyForm() {
       </View>
 
       <AppButton
-        onPress={() => submit(name.trim(), address.trim(), players)}
+        onPress={() => submit(name.trim(), players)}
         disabled={!canSubmit}
         loading={loading}
         style={{ marginTop: spacing.md }}

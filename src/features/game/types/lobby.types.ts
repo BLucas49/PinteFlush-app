@@ -3,6 +3,12 @@ export interface Coordinates {
   longitude: number;
 }
 
+export interface Invitation {
+  token: string;
+  /** Secondes avant expiration. */
+  expiresIn: number;
+}
+
 export interface Party {
   id: string;
   name: string;

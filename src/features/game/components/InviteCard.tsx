@@ -6,7 +6,8 @@ import QRCode from 'react-native-qrcode-svg';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { LIGHT_COLORS } from '@/shared/styles/tokens/COLORS';
 
-import { buildLobbyLink, formatGameCode } from '../utils/gameCode';
+import { useInvitation } from '../hooks/useInvitation';
+import { buildInviteLink, formatCountdown, formatInviteToken } from '../utils/inviteToken';
 
 const QR_SIZE = 200;
 // Contraste maximal, quel que soit le thème : un QR clair sur fond sombre se lit mal
@@ -16,18 +17,33 @@ const QR_BACKGROUND = LIGHT_COLORS.surface;
 interface InviteCardProps {
   code: string;
   partyName: string;
+  memberCount: number;
 }
 
-export const InviteCard = ({ code, partyName }: InviteCardProps) => {
+// Sous ce nombre de secondes, le compte à rebours passe en rouge
+const EXPIRY_WARNING_S = 20;
+
+export const InviteCard = ({ code, partyName, memberCount }: InviteCardProps) => {
   const { colors, radii, spacing, typography } = useTheme();
   const [qrVisible, setQrVisible] = useState(false);
-  const link = buildLobbyLink(code);
+  const { token, secondsLeft, error, renew } = useInvitation(code, memberCount);
+  const link = token ? buildInviteLink(token) : null;
+  const countdownColor = secondsLeft <= EXPIRY_WARNING_S ? colors.danger : colors.textSecondary;
 
-  const invite = () =>
-    Share.share({
+  const invite = () => {
+    if (!token) {
+      return;
+    }
+    const message = [
+      `Rejoins ma partie « ${partyName} » sur PinteFlush !`,
+      `Code (valable 2 min, une seule fois) : ${formatInviteToken(token)}`,
+      link,
+    ].join('\n');
+    void Share.share({
       title: 'Invitation PinteFlush',
-      message: `Rejoins ma partie « ${partyName} » sur PinteFlush !\nCode : ${formatGameCode(code)}\n${link}`,
+      message,
     }).catch(() => undefined);
+  };
 
   const chip = [
     styles.chip,
@@ -54,11 +70,16 @@ export const InviteCard = ({ code, partyName }: InviteCardProps) => {
           <Text style={[typography.caption, { color: colors.textSecondary }]}>CODE D&apos;INVITATION</Text>
           <Text
             selectable
-            accessibilityLabel={`Code d'invitation ${code.split('').join(' ')}`}
+            accessibilityLabel={token ? `Code d'invitation ${token.split('').join(' ')}` : 'Code en préparation'}
             style={[typography.title, styles.code, { color: colors.textPrimary }]}
           >
-            {formatGameCode(code)}
+            {token ? formatInviteToken(token) : '···· ····'}
           </Text>
+          {token ? (
+            <Text style={[typography.caption, { color: countdownColor }]}>
+              {`Expire dans ${formatCountdown(secondsLeft)} · usage unique`}
+            </Text>
+          ) : null}
         </View>
         <View style={[styles.actions, { gap: spacing.sm }]}>
           <Pressable
@@ -77,12 +98,18 @@ export const InviteCard = ({ code, partyName }: InviteCardProps) => {
         </View>
       </View>
 
-      {qrVisible && (
+      {error && (
+        <Pressable accessibilityRole="button" onPress={renew}>
+          <Text style={[typography.caption, { color: colors.danger }]}>{`${error} Toucher pour réessayer.`}</Text>
+        </Pressable>
+      )}
+
+      {qrVisible && link && (
         <View style={[styles.qrBlock, { gap: spacing.sm }]}>
           <View
             accessible
             accessibilityRole="image"
-            accessibilityLabel={`QR code de la partie ${formatGameCode(code)}`}
+            accessibilityLabel={`QR code d'invitation, expire dans ${secondsLeft} secondes`}
             style={{
               backgroundColor: QR_BACKGROUND,
               borderRadius: radii.md,

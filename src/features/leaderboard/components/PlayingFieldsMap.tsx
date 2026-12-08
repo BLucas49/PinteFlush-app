@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Camera, type InitialViewState, type LngLat, Map, Marker, UserLocation } from '@maplibre/maplibre-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { OsmCredit } from '@/shared/components/OsmCredit';
 import { useMapStyle } from '@/shared/hooks/useMapStyle';
 import { useTheme } from '@/shared/hooks/useTheme';
 
@@ -97,19 +98,10 @@ export function PlayingFieldsMap({ fields, userLngLat, onFieldPress }: Readonly<
           </Marker>
         ))}
       </Map>
-      <Text
-        style={[
-          typography.caption,
-          styles.attribution,
-          {
-            color: colors.textSecondary,
-            backgroundColor: colors.surface,
-          },
-        ]}
-        accessibilityLabel="Données cartographiques OpenStreetMap, tuiles OpenFreeMap"
-      >
-        © OpenStreetMap · OpenFreeMap
-      </Text>
+      <OsmCredit
+        label="OpenFreeMap © OpenMapTiles · © OpenStreetMap"
+        style={[styles.attribution, { backgroundColor: colors.surface }]}
+      />
     </View>
   );
 }

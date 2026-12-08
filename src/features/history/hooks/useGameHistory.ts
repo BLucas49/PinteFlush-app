@@ -1,14 +1,21 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useRef, useState } from 'react';
 
-import { HISTORY_PAGE_SIZE } from '../constants/HISTORY';
-import { fetchHistoryPage } from '../services/historyService';
-import type { GameSummary } from '../types/history.types';
+import { useAuthStore } from '@/features/auth';
+
+import { HISTORY_PAGE_SIZE, NO_HISTORY_FILTERS } from '../constants/HISTORY';
+import { fetchHistoryPage, fetchOpponents } from '../services/historyService';
+import type { GameSummary, HistoryFilters, Opponent } from '../types/history.types';
 
 type HistoryStatus = 'loading' | 'error' | 'ready';
 
-/** Mes parties terminées, page par page (5 par 5) avec précédent / suivant. */
+/** Mes parties terminées, filtrées, page par page (5 par 5) avec précédent / suivant. */
 export function useGameHistory() {
+  const userId = useAuthStore((s) => s.user?.id) ?? '';
+  const [filters, setFiltersState] = useState<HistoryFilters>(NO_HISTORY_FILTERS);
+  const filtersRef = useRef<HistoryFilters>(NO_HISTORY_FILTERS);
+  const [opponents, setOpponents] = useState<Opponent[]>([]);
+  const [isOffline, setIsOffline] = useState(false);
   const [games, setGames] = useState<GameSummary[]>([]);
   const [to, setTo] = useState(0);
   const [total, setTotal] = useState(0);
@@ -23,33 +30,50 @@ export function useGameHistory() {
   const toRef = useRef(0);
 
   // Remplace la page affichée par celle qui commence à `start`
-  const loadPage = useCallback(async (start: number) => {
-    const requestId = ++requestIdRef.current;
-    try {
-      const page = await fetchHistoryPage(start);
-      if (requestId !== requestIdRef.current) {
-        return;
+  const loadPage = useCallback(
+    async (start: number) => {
+      const requestId = ++requestIdRef.current;
+      try {
+        const page = await fetchHistoryPage(userId, start, filtersRef.current);
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+        toRef.current = start;
+        setTo(start);
+        setGames(page.games);
+        setTotal(page.total);
+        setPrevTo(page.prevTo);
+        setNextTo(page.nextTo);
+        setIsOffline(Boolean(page.offline));
+        setStatus('ready');
+      } catch {
+        if (requestId === requestIdRef.current) {
+          setStatus((current) => (current === 'ready' ? current : 'error'));
+        }
       }
-      toRef.current = start;
-      setTo(start);
-      setGames(page.games);
-      setTotal(page.total);
-      setPrevTo(page.prevTo);
-      setNextTo(page.nextTo);
-      setStatus('ready');
-    } catch {
-      if (requestId === requestIdRef.current) {
-        setStatus((current) => (current === 'ready' ? current : 'error'));
-      }
-    }
-  }, []);
+    },
+    [userId],
+  );
 
   // À chaque affichage : on recharge la page courante (une partie a pu se terminer)
   useFocusEffect(
     useCallback(() => {
       void loadPage(toRef.current);
-    }, [loadPage]),
+      // Sans la liste des adversaires, seul ce filtre manque
+      fetchOpponents(userId)
+        .then(setOpponents)
+        .catch(() => undefined);
+    }, [loadPage, userId]),
   );
+
+  // Nouveau filtre : on repart de la première page
+  const setFilters = async (next: HistoryFilters) => {
+    filtersRef.current = next;
+    toRef.current = 0;
+    setFiltersState(next);
+    setStatus('loading');
+    await loadPage(0);
+  };
 
   const goTo = async (start: number | null) => {
     if (start === null) {
@@ -73,6 +97,10 @@ export function useGameHistory() {
   };
 
   return {
+    filters,
+    setFilters,
+    opponents,
+    isOffline,
     games,
     total,
     page: Math.floor(to / HISTORY_PAGE_SIZE) + 1,

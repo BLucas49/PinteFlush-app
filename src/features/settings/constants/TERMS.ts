@@ -1,5 +1,5 @@
 // Texte provisoire, à faire relire avant toute diffusion publique de l'application
-export const TERMS_UPDATED_AT = '1er décembre 2026';
+export const TERMS_UPDATED_AT = '7 décembre 2026';
 
 export const TERMS_SECTIONS: readonly { title: string; body: string }[] = [
   {
@@ -20,7 +20,7 @@ export const TERMS_SECTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: '5. Position',
-    body: "Ta position peut être utilisée pour vérifier que les joueurs d'une partie sont proches les uns des autres et pour situer tes parties dans l'historique. Elle n'est demandée qu'au moment où ces fonctionnalités sont utilisées.",
+    body: 'Ta position GPS est envoyée quand tu crées ou rejoins une partie : le serveur vérifie que les joueurs sont proches, et le lieu de la partie est leur position moyenne. Elle sert aussi à afficher les terrains de jeu autour de toi.',
   },
   {
     title: '6. Données personnelles',

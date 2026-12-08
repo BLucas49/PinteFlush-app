@@ -1,11 +1,12 @@
 import { axiosInstance } from '@/shared/lib/axios';
 import type { ApiSuccess } from '@/shared/types/api.types';
 
-import type { CreatePartyPayload, Party, PartyLobby } from '../types/lobby.types';
+import type { Coordinates, CreatePartyPayload, Invitation, Party, PartyLobby } from '../types/lobby.types';
 
 const GAME_ROUTES = {
   create: '/auth/games',
   join: '/auth/games/join',
+  invitations: (code: string) => `/auth/games/${encodeURIComponent(code)}/invitations`,
   lobby: (code: string) => `/auth/games/${encodeURIComponent(code)}`,
   leave: (code: string) => `/auth/games/${encodeURIComponent(code)}/leave`,
   start: (code: string) => `/auth/games/${encodeURIComponent(code)}/start`,
@@ -18,9 +19,18 @@ export const createParty = async (payload: CreatePartyPayload): Promise<Party> =
   return data.data;
 };
 
-/** Inscrit le joueur. Déjà inscrit (créateur compris) : renvoie simplement la partie. */
-export const joinParty = async (code: string): Promise<Party> => {
-  const { data } = await axiosInstance.post<ApiSuccess<Party>>(GAME_ROUTES.join, { code });
+/** Inscrit le joueur avec une invitation ; le back refuse s'il est trop loin des autres. */
+export const joinParty = async (token: string, location: Coordinates): Promise<Party> => {
+  const { data } = await axiosInstance.post<ApiSuccess<Party>>(GAME_ROUTES.join, {
+    token,
+    location,
+  });
+  return data.data;
+};
+
+/** Invitation à usage unique et de courte durée, pour une partie dont je suis membre. */
+export const createInvitation = async (code: string): Promise<Invitation> => {
+  const { data } = await axiosInstance.post<ApiSuccess<Invitation>>(GAME_ROUTES.invitations(code));
   return data.data;
 };
 

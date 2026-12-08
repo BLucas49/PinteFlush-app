@@ -1,9 +1,10 @@
 import { Link } from '@react-navigation/native';
 import { useRef } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/shared/components/AppButton';
 import { AppInput, type AppInputRef } from '@/shared/components/AppInput';
+import { KeyboardSafeView } from '@/shared/components/KeyboardSafeView';
 import { Logo } from '@/shared/components/Logo';
 import { useTheme } from '@/shared/hooks/useTheme';
 
@@ -47,7 +48,7 @@ const RegisterScreen = () => {
   const confirmationRef = useRef<AppInputRef>(null);
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior="padding">
+    <KeyboardSafeView>
       <ScrollView contentContainerStyle={styles.main} keyboardShouldPersistTaps="handled">
         <Logo />
         <Text style={[styles.title, { color: colors.textPrimary }]}>Créer votre compte</Text>
@@ -146,12 +147,11 @@ const RegisterScreen = () => {
           </Link>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSafeView>
   );
 };
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   container_name: {
     flexDirection: 'row',
     justifyContent: 'space-between',

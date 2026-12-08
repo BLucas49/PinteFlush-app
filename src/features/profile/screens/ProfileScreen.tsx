@@ -1,4 +1,6 @@
-import { useNavigation } from '@react-navigation/native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useCallback } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
@@ -11,11 +13,18 @@ import { getInitials } from '@/shared/utils/initials';
 const AVATAR_SIZE = 96;
 
 const ProfileScreen = () => {
-  const { colors, spacing, typography } = useTheme();
+  const { colors, radii, spacing, typography } = useTheme();
   const navigation = useNavigation();
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
+  const refreshUser = useAuthStore((s) => s.refreshUser);
   const initials = getInitials(user?.firstName ?? '', user?.lastName ?? '');
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshUser();
+    }, [refreshUser]),
+  );
 
   const confirmSignOut = () =>
     Alert.alert('Se déconnecter ?', 'Vous devrez saisir à nouveau vos identifiants.', [
@@ -55,9 +64,27 @@ const ProfileScreen = () => {
           {user ? `${user.firstName} ${user.lastName}` : 'Mon profil'}
         </Text>
         {user && (
-          <Text style={[typography.body, styles.center, { color: colors.textSecondary }]}>
-            {user.email} · Elo {user.elo}
-          </Text>
+          <>
+            <Text style={[typography.body, styles.center, { color: colors.textSecondary }]}>{user.email}</Text>
+            <View
+              accessible
+              accessibilityLabel={`Classement Elo : ${user.elo}`}
+              style={[
+                styles.elo,
+                {
+                  gap: spacing.xs,
+                  marginTop: spacing.xs,
+                  paddingHorizontal: spacing.md,
+                  paddingVertical: spacing.sm,
+                  borderRadius: radii.md,
+                  backgroundColor: colors.surfaceViolet,
+                },
+              ]}
+            >
+              <MaterialCommunityIcons name="trophy-outline" size={20} color={colors.actionPrimary} />
+              <Text style={[typography.heading, { color: colors.textPrimary }]}>{`Elo ${user.elo}`}</Text>
+            </View>
+          </>
         )}
       </View>
 
@@ -102,6 +129,10 @@ const ProfileScreen = () => {
 
 const styles = StyleSheet.create({
   identity: {
+    alignItems: 'center',
+  },
+  elo: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
   center: {

@@ -6,15 +6,15 @@ import { IconButton } from 'react-native-paper';
 import { AppButton } from '@/shared/components/AppButton';
 import { useTheme } from '@/shared/hooks/useTheme';
 
-import { GAME_CODE_LENGTH, isGameCode, normalizeGameCode } from '../utils/gameCode';
+import { INVITE_TOKEN_LENGTH, isInviteToken, normalizeInviteToken } from '../utils/inviteToken';
 
 export function JoinPartyForm() {
   const { colors, radii, spacing, typography } = useTheme();
   const navigation = useNavigation();
   const [code, setCode] = useState('');
 
-  const normalizedCode = normalizeGameCode(code);
-  const canSubmit = isGameCode(normalizedCode);
+  const token = normalizeInviteToken(code);
+  const canSubmit = isInviteToken(token);
 
   const label = [
     typography.caption,
@@ -34,7 +34,7 @@ export function JoinPartyForm() {
     },
   ];
   const input = [typography.body, styles.input, { color: colors.textPrimary }];
-  const infos = `Un code à ${GAME_CODE_LENGTH} caractères.`;
+  const infos = `Un code d’invitation à ${INVITE_TOKEN_LENGTH} caractères, valable 2 minutes.`;
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -51,7 +51,7 @@ export function JoinPartyForm() {
               placeholder="Entrez le code"
               placeholderTextColor={colors.border}
               returnKeyType="next"
-              maxLength={GAME_CODE_LENGTH}
+              maxLength={INVITE_TOKEN_LENGTH}
             />
           </View>
         </View>
@@ -69,8 +69,8 @@ export function JoinPartyForm() {
       <AppButton
         onPress={() =>
           navigation.navigate('App', {
-            screen: 'WaitingRoom',
-            params: { code: normalizedCode },
+            screen: 'JoinParty',
+            params: { token },
           })
         }
         disabled={!canSubmit}

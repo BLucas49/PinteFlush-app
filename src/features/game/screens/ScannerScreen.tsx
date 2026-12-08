@@ -9,7 +9,7 @@ import { PlaceholderScreen } from '@/shared/components/PlaceholderScreen';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { DARK_COLORS, LIGHT_COLORS } from '@/shared/styles/tokens/COLORS';
 
-import { extractGameCode } from '../utils/gameCode';
+import { extractInviteToken } from '../utils/inviteToken';
 
 const FRAME_SIZE = 260;
 const CORNER_SIZE = 28;
@@ -26,14 +26,14 @@ const ScannerScreen = () => {
     if (scanned.current) {
       return;
     }
-    // Le QR code de la salle d'attente contient le deep link « pinteflush://lobby/<code> »
-    const code = extractGameCode(data);
-    if (!code) {
+    // Le QR code de la salle d'attente contient le deep link « pinteflush://join/<jeton> »
+    const token = extractInviteToken(data);
+    if (!token) {
       setInvalid(true);
       return;
     }
     scanned.current = true;
-    navigation.dispatch(StackActions.replace('WaitingRoom', { code }));
+    navigation.dispatch(StackActions.replace('JoinParty', { token }));
   };
 
   const renderCamera = () => {
@@ -97,7 +97,9 @@ const ScannerScreen = () => {
             ]}
           >
             <Text style={[typography.caption, { color: invalid ? DARK_COLORS.danger : DARK_COLORS.textPrimary }]}>
-              {invalid ? 'QR code non reconnu' : 'Placez le QR code dans le cadre'}
+              {invalid
+                ? 'QR code invalide : ce n’est pas une invitation PinteFlush'
+                : 'Placez le QR code dans le cadre'}
             </Text>
           </View>
         </View>

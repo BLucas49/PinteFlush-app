@@ -1,7 +1,8 @@
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/shared/components/AppButton';
 import { AppInput } from '@/shared/components/AppInput';
+import { KeyboardSafeView } from '@/shared/components/KeyboardSafeView';
 import { useTheme } from '@/shared/hooks/useTheme';
 
 import { useDeleteAccount } from '../hooks/useDeleteAccount';
@@ -17,7 +18,7 @@ const DeleteAccountScreen = () => {
   const { password, setPassword, canSubmit, isSubmitting, error, confirmDelete } = useDeleteAccount();
 
   return (
-    <KeyboardAvoidingView style={[styles.flex, { backgroundColor: colors.background }]} behavior="padding">
+    <KeyboardSafeView style={[styles.flex, { backgroundColor: colors.background }]}>
       <ScrollView
         contentContainerStyle={{
           padding: spacing.lg,
@@ -67,7 +68,7 @@ const DeleteAccountScreen = () => {
           Supprimer définitivement mon compte
         </AppButton>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSafeView>
   );
 };
 

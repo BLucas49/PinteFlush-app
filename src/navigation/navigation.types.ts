@@ -12,7 +12,6 @@ export type AuthStackParamList = {
 };
 
 export type MainTabParamList = {
-  None: undefined;
   Lobby: undefined;
   Leaderboard: undefined;
   Profile: undefined;
@@ -21,7 +20,9 @@ export type MainTabParamList = {
 export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   Scanner: undefined;
-  /** Salle d'attente d'une partie, aussi ouverte par le deep link pinteflush://lobby/<code>. */
+  /** Inscription avec une invitation, aussi ouverte par le deep link pinteflush://join/<jeton>. */
+  JoinParty: { token: string };
+  /** Salle d'attente d'une partie, réservée aux inscrits. */
   WaitingRoom: { code: string };
   /** `roomId` = code d'invitation de la partie. */
   Game: { roomId: string };

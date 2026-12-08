@@ -1,8 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
 import type { PropsWithChildren } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, Text, View } from 'react-native';
 
 import { MenuItem } from '@/shared/components/MenuItem';
+import { OSM_COPYRIGHT_URL } from '@/shared/constants/CREDITS';
 import { useTheme } from '@/shared/hooks/useTheme';
 
 import PermissionsInfo from '../components/PermissionsInfo';
@@ -44,6 +45,12 @@ const SettingsScreen = () => {
           title="Conditions d'utilisation"
           description="Règles du jeu, données personnelles et permissions"
           onPress={() => navigation.navigate('App', { screen: 'Terms' })}
+        />
+        <MenuItem
+          icon="map-outline"
+          title="Crédits cartographiques"
+          description="Données © les contributeurs d’OpenStreetMap, tuiles OpenFreeMap © OpenMapTiles"
+          onPress={() => void Linking.openURL(OSM_COPYRIGHT_URL)}
         />
       </Section>
     </ScrollView>
