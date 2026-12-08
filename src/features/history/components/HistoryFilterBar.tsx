@@ -1,5 +1,6 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SelectField, type SelectOption } from '@/shared/components/SelectField';
 import { useTheme } from '@/shared/hooks/useTheme';
 
 import type { HistoryFilters, HistoryResult, Opponent } from '../types/history.types';
@@ -52,12 +53,18 @@ interface HistoryFilterBarProps {
 }
 
 export function HistoryFilterBar({ filters, opponents, onChange }: Readonly<HistoryFilterBarProps>) {
-  const { colors, spacing, typography } = useTheme();
-  const selectOpponent = (opponentId: string | null) =>
-    onChange({
-      ...filters,
-      opponentId,
-    });
+  const { spacing } = useTheme();
+
+  const opponentOptions: SelectOption<string | null>[] = [
+    {
+      value: null,
+      label: 'Tous les adversaires',
+    },
+    ...opponents.map(({ id, firstName, lastName }) => ({
+      value: id,
+      label: `${firstName} ${lastName}`.trim(),
+    })),
+  ];
 
   return (
     <View style={{ gap: spacing.sm }}>
@@ -77,20 +84,18 @@ export function HistoryFilterBar({ filters, opponents, onChange }: Readonly<Hist
         ))}
       </View>
       {opponents.length > 0 && (
-        <View style={[styles.row, { gap: spacing.sm }]}>
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>Contre</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
-            <Chip label="Tous" selected={filters.opponentId === null} onPress={() => selectOpponent(null)} />
-            {opponents.map(({ id, firstName, lastName }) => (
-              <Chip
-                key={id}
-                label={`${firstName} ${lastName}`.trim()}
-                selected={filters.opponentId === id}
-                onPress={() => selectOpponent(id)}
-              />
-            ))}
-          </ScrollView>
-        </View>
+        <SelectField
+          label="Contre"
+          icon="account-group-outline"
+          options={opponentOptions}
+          value={filters.opponentId}
+          onChange={(opponentId) =>
+            onChange({
+              ...filters,
+              opponentId,
+            })
+          }
+        />
       )}
     </View>
   );

@@ -8,7 +8,7 @@ Go!. Backend : [PinteFlush-back](../PinteFlush-back) (Colyseus + Express).
 - Node ≥ 24, JDK 17, Android SDK (voir « Problèmes »).
 - Un téléphone Android compatible ARCore (la RA ne fonctionne pas sur
   émulateur), avec le débogage USB activé.
-- Le backend lancé (`npm start` dans PinteFlush-back, port 2567).
+- Le backend lancé.
 
 ## Installation
 
@@ -32,14 +32,6 @@ plugin Expo :
 npx expo prebuild -p android --clean   # régénère android/
 npm run android                        # build + installation sur le téléphone (expo run:android)
 ```
-
-Ensuite, au quotidien (la build est déjà installée) :
-
-```bash
-npm run start:dev    # serveur Metro pour le dev client
-```
-
-`npm start` lance le serveur Metro standard (`expo start`).
 
 > Sous Windows, lancer ces commandes depuis un chemin court (voir « Problèmes
 > »). Le fichier `android/local.properties` est à recréer après chaque
@@ -78,6 +70,17 @@ New-NetFirewallRule -DisplayName "PinteFlush back 2567" -Direction Inbound -Prot
 
 Les variables `EXPO_PUBLIC_*` sont figées au bundle : après une modification de
 `.env`, relancer Metro avec `npx expo start --dev-client --clear`.
+
+### Comptes de test
+
+`npm run db:seed` dans PinteFlush-back crée 25 joueurs et 14 parties terminées
+(à Nantes et à Treillières), rejouable sur une base existante :
+
+- `joueur01@seed.pinteflush.dev` … `joueur25@seed.pinteflush.dev`, mot de passe
+  `pinteflush-seed-password` ;
+- `joueur01` a joué toutes les parties : historique sur plusieurs pages.
+
+Les terrains de la carte sont ceux à moins de 1 km de la position du téléphone.
 
 ## Build de l'APK
 
@@ -182,8 +185,8 @@ Jest + React Native Testing Library 14 (API asynchrone : `await render`,
   (`src/navigation/AuthNavigator.test.tsx` : navigation réelle, store zustand
   réel, API simulée — validation, succès, refus serveur, lien vers
   l'inscription).
-- **Composants** : `GameSummaryCard`, hooks branchés sur l'API simulée
-  (`useGameHistory`, `useLeaderboard`).
+- **Composants** : `GameSummaryCard`, `SelectField`, hooks branchés sur l'API
+  simulée (`useGameHistory`, `useLeaderboard`).
 
 Les capacités natives et réseau (position, caméra, RA, client Colyseus, API)
 sont isolées dans les dossiers `services/` des features pour être substituées
