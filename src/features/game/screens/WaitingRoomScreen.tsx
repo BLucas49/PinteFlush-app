@@ -60,7 +60,9 @@ const WaitingRoomScreen = () => {
             <Text style={[typography.heading, { color: colors.textPrimary }]}>{lobby.name}</Text>
           </View>
 
-          <InviteCard code={lobby.code} partyName={lobby.name} />
+          {memberCount < lobby.players && (
+            <InviteCard code={lobby.code} partyName={lobby.name} memberCount={memberCount} />
+          )}
 
           <View style={[styles.sectionHeader, { marginTop: spacing.sm }]}>
             <Text accessibilityRole="header" style={[typography.heading, { color: colors.textPrimary }]}>

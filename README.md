@@ -95,8 +95,11 @@ cd android && ./gradlew assembleRelease
 # APK : android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Les `EXPO_PUBLIC_*` étant figées au build, renseigner dans `.env` l'URL du
-backend joignable par les téléphones avant de lancer le build.
+Les `EXPO_PUBLIC_*` étant figées au build, renseigner l'URL du backend joignable
+par les téléphones avant de le lancer : dans `eas.json` (profil `preview`, champ
+`env`) pour EAS, qui n'envoie pas `.env` ; dans `.env` pour un build local. Le
+HTTP en clair est autorisé via `expo-build-properties`, le temps que le backend
+n'ait pas de HTTPS.
 
 ## Qualité
 
@@ -145,12 +148,13 @@ Créer uniquement les dossiers utiles.
 ### Navigation
 
 `RootNavigator` choisit `Auth` / `App` selon `authStore.status`. `MainTabs`
-(Accueil, Jouer, Club — classement, historique et carte —, Profil) vit dans
-`AppStack` avec les écrans de partie (scan, salle d'attente, partie RA, fin de
-partie) et les écrans de profil / réglages.
+(Jouer, Club — classement, historique et carte —, Profil) vit dans `AppStack`
+avec les écrans de partie (scan, salle d'attente, partie RA, fin de partie) et
+les écrans de profil / réglages.
 
-Deep link d'invitation : `pinteflush://lobby/<CODE>` ouvre directement la salle
-d'attente de la partie (après connexion si besoin).
+Deep link d'invitation : `pinteflush://join/<JETON>` inscrit à la partie puis
+ouvre sa salle d'attente (après connexion si besoin). L'invitation est à usage
+unique et expire au bout de 2 minutes.
 
 ## Conventions Git
 
@@ -198,10 +202,10 @@ partie et applique les règles, les téléphones n'envoient que des intentions.
 
 **Lancer une partie**
 
-1. Un joueur crée la partie : un QR code (lien `pinteflush://lobby/<CODE>`)
-   s'affiche.
-2. Les autres le scannent depuis « Rejoindre une partie » et arrivent dans la
-   salle d'attente.
+1. Un joueur crée la partie : un QR code d'invitation (lien
+   `pinteflush://join/<JETON>`, usage unique, 2 minutes) s'affiche.
+2. Les autres le scannent depuis « Rejoindre une partie » ; à moins de 1 km, ils
+   arrivent dans la salle d'attente.
 3. L'hôte lance la partie ; chaque joueur pose la table en RA.
 
 **Déroulement**

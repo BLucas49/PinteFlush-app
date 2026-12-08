@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
+import { clearHistoryCache } from '@/features/history';
 import { toAppError } from '@/shared/lib/errors';
 
 import { deleteAccount } from '../services/profileService';
@@ -19,7 +20,11 @@ export const useDeleteAccount = () => {
     setIsSubmitting(true);
     setError(null);
     try {
+      const userId = useAuthStore.getState().user?.id;
       await deleteAccount(password);
+      if (userId) {
+        await clearHistoryCache(userId).catch(() => undefined);
+      }
       // Le navigateur racine bascule sur l'écran de connexion
       clearSession();
     } catch (e) {

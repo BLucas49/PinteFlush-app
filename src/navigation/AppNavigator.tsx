@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { GameOverScreen, GameScreen, ScannerScreen, WaitingRoomScreen } from '@/features/game';
+import { GameOverScreen, GameScreen, JoinPartyScreen, ScannerScreen, WaitingRoomScreen } from '@/features/game';
 import { DeleteAccountScreen, EditAvatarScreen, EditInfoScreen } from '@/features/profile';
 import { SettingsScreen, TermsScreen } from '@/features/settings';
 
@@ -13,6 +13,7 @@ const AppNavigator = () => (
   <Stack.Navigator>
     <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
     <Stack.Screen name="Scanner" component={ScannerScreen} options={{ headerShown: false }} />
+    <Stack.Screen name="JoinParty" component={JoinPartyScreen} options={{ headerShown: false }} />
     <Stack.Screen name="WaitingRoom" component={WaitingRoomScreen} options={{ headerShown: false }} />
     <Stack.Screen
       name="Game"

@@ -10,6 +10,7 @@ import { useTheme } from '@/shared/hooks/useTheme';
 import { useGameHistory } from '../hooks/useGameHistory';
 import type { GameSummary } from '../types/history.types';
 import { GameSummaryCard } from './GameSummaryCard';
+import { HistoryFilterBar } from './HistoryFilterBar';
 
 interface PageButtonProps {
   label: string;
@@ -50,6 +51,10 @@ function PageButton({ label, icon, iconPosition, disabled, onPress }: Readonly<P
 export function GameHistoryList() {
   const { colors, spacing, typography } = useTheme();
   const {
+    filters,
+    setFilters,
+    opponents,
+    isOffline,
     games,
     total,
     page,
@@ -91,7 +96,15 @@ export function GameHistoryList() {
           paddingBottom: spacing.md,
         }}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={<EmptyState message="Vous n'avez pas encore terminé de partie." />}
+        ListEmptyComponent={
+          <EmptyState
+            message={
+              filters.result === 'all' && filters.opponentId === null
+                ? "Vous n'avez pas encore terminé de partie."
+                : 'Aucune partie ne correspond à ces filtres.'
+            }
+          />
+        }
         ListFooterComponent={
           pageCount > 1 ? (
             <View style={styles.pagination}>
@@ -144,6 +157,12 @@ export function GameHistoryList() {
           <Text style={[typography.caption, { color: colors.textSecondary }]}>{total} au total</Text>
         )}
       </View>
+      <HistoryFilterBar filters={filters} opponents={opponents} onChange={(next) => void setFilters(next)} />
+      {status === 'ready' && isOffline && (
+        <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
+          Hors ligne : parties enregistrées sur ce téléphone.
+        </Text>
+      )}
       {renderContent()}
     </View>
   );

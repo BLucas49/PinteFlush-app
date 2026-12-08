@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useTheme } from '@/shared/hooks/useTheme';
 import { formatChipsLabel } from '@/shared/utils/chips';
 
+import { RESULT_ENTERING, RESULT_EXITING } from '../constants/ANIMATIONS';
 import type { HandResult, RoomPlayer } from '../types/room.types';
 
 interface ResultBannerProps {
@@ -15,7 +17,9 @@ const ResultBanner = ({ result, players }: ResultBannerProps) => {
   const nameOf = (id: string) => players.find((p) => p.sessionId === id)?.name ?? 'Un joueur';
 
   return (
-    <View
+    <Animated.View
+      entering={RESULT_ENTERING}
+      exiting={RESULT_EXITING}
       accessibilityRole="alert"
       style={[
         styles.container,
@@ -33,7 +37,7 @@ const ResultBanner = ({ result, players }: ResultBannerProps) => {
           {`${nameOf(winner.id)} remporte ${formatChipsLabel(winner.amount)}${winner.handName ? ` (${winner.handName})` : ''}`}
         </Text>
       ))}
-    </View>
+    </Animated.View>
   );
 };
 

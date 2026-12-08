@@ -14,6 +14,7 @@ import { useTheme } from '@/shared/hooks/useTheme';
 import { formatChips } from '@/shared/utils/chips';
 import { getInitials } from '@/shared/utils/initials';
 
+import { STATUS_ENTERING } from '../constants/ANIMATIONS';
 import { ACTIVE_SEAT_PULSE_MS, ACTIVE_SEAT_SCALE } from '../constants/GAME';
 import type { PlayerRole } from '../types/game.types';
 import PlayerHand from './PlayerHand';
@@ -126,7 +127,15 @@ const PlayerSeat = ({
       {revealedCards && revealedCards.length > 0 ? (
         <PlayerHand cards={revealedCards} cardHeight={REVEALED_CARD_HEIGHT} />
       ) : null}
-      {status ? <Text style={[typography.caption, { color: colors.actionPrimary }]}>{status}</Text> : null}
+      {status ? (
+        <Animated.Text
+          key={status}
+          entering={STATUS_ENTERING}
+          style={[typography.caption, { color: colors.actionPrimary }]}
+        >
+          {status}
+        </Animated.Text>
+      ) : null}
       {isActive ? (
         <>
           <View

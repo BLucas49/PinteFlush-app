@@ -1,7 +1,10 @@
 import { Image, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { CARD_IMAGES, type CardId } from '@/features/ar';
 import { useTheme } from '@/shared/hooks/useTheme';
+
+import { CARD_DEAL_ENTERING } from '../constants/ANIMATIONS';
 
 interface PlayerHandProps {
   cards: CardId[];
@@ -20,8 +23,10 @@ const PlayerHand = ({ cards, cardHeight = CARD_HEIGHT }: PlayerHandProps) => {
 
   return (
     <View style={[styles.container, { gap: spacing.xs }]}>
-      {cards.map((id) => (
-        <Image key={id} source={CARD_IMAGES[id]} style={cardSize} resizeMode="contain" accessibilityLabel={id} />
+      {cards.map((id, index) => (
+        <Animated.View key={id} entering={CARD_DEAL_ENTERING[index]}>
+          <Image source={CARD_IMAGES[id]} style={cardSize} resizeMode="contain" accessibilityLabel={id} />
+        </Animated.View>
       ))}
     </View>
   );

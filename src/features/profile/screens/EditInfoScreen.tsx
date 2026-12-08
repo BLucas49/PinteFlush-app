@@ -1,6 +1,7 @@
-import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
+import { KeyboardSafeView } from '@/shared/components/KeyboardSafeView';
 import { useTheme } from '@/shared/hooks/useTheme';
 
 import ProfileInfoForm from '../components/ProfileInfoForm';
@@ -10,7 +11,7 @@ const EditInfoScreen = () => {
   const userId = useAuthStore((s) => s.user?.id);
 
   return (
-    <KeyboardAvoidingView style={[styles.flex, { backgroundColor: colors.background }]} behavior="padding">
+    <KeyboardSafeView style={[styles.flex, { backgroundColor: colors.background }]}>
       <ScrollView
         contentContainerStyle={{ padding: spacing.lg }}
         contentInsetAdjustmentBehavior="automatic"
@@ -18,7 +19,7 @@ const EditInfoScreen = () => {
       >
         <ProfileInfoForm key={userId} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSafeView>
   );
 };
 

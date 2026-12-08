@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { toAppError } from '@/shared/lib/errors';
 
-import { fetchLobby, joinParty, startParty } from '../services/lobbyService';
+import { fetchLobby, startParty } from '../services/lobbyService';
 import type { PartyLobby } from '../types/lobby.types';
 
 /** Le back ne pousse pas les arrivées ni le lancement : on relit le lobby à intervalle régulier. */
@@ -17,8 +17,7 @@ const toMessage = (error: unknown): string => {
 };
 
 /**
- * Inscrit le joueur à la partie (sans effet s'il l'est déjà, créateur compris),
- * puis charge et rafraîchit le lobby tant que l'écran est affiché.
+ * Charge et rafraîchit le lobby (réservé aux inscrits) tant que l'écran est affiché.
  * Dès que l'hôte a lancé la partie, tout le monde est envoyé à la table.
  */
 export const useWaitingRoom = (code: string) => {
@@ -28,8 +27,6 @@ export const useWaitingRoom = (code: string) => {
   const [startError, setStartError] = useState<string | null>(null);
   const [status, setStatus] = useState<WaitingRoomStatus>('loading');
   const [error, setError] = useState<string | null>(null);
-  // L'inscription n'est faite qu'une fois pour ce code ; les rafraîchissements ne relisent que le lobby
-  const joinedCode = useRef<string | null>(null);
   // Faux quand l'écran perd le focus : une réponse arrivée trop tard est ignorée
   const active = useRef(false);
 
@@ -37,10 +34,6 @@ export const useWaitingRoom = (code: string) => {
   const load = useCallback(
     async (silent: boolean) => {
       try {
-        if (joinedCode.current !== code) {
-          await joinParty(code);
-          joinedCode.current = code;
-        }
         const next = await fetchLobby(code);
         if (active.current) {
           setLobby(next);
@@ -62,16 +55,14 @@ export const useWaitingRoom = (code: string) => {
       active.current = true;
       void load(false);
       const interval = setInterval(() => {
-        if (joinedCode.current === code) {
-          void load(true);
-        }
+        void load(true);
       }, REFRESH_INTERVAL_MS);
 
       return () => {
         active.current = false;
         clearInterval(interval);
       };
-    }, [code, load]),
+    }, [load]),
   );
 
   const startedAt = lobby?.startedAt ?? null;

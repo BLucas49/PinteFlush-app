@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Avatar } from 'react-native-paper';
+import Animated from 'react-native-reanimated';
 
 import { AppButton } from '@/shared/components/AppButton';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { formatChips, formatChipsLabel } from '@/shared/utils/chips';
 import { getInitials } from '@/shared/utils/initials';
 
+import { STATUS_ENTERING } from '../constants/ANIMATIONS';
 import { TURN_WARNING_S } from '../constants/GAME';
 import type { CurrentPlayer } from '../types/game.types';
 import PlayerHand from './PlayerHand';
@@ -64,9 +66,13 @@ const PlayerFooter = ({ player, actionError, onFold, onCheck, onCall, onRaise }:
           <View
             style={[styles.dot, { backgroundColor: player.isMyTurn ? colors.actionPrimary : colors.textSecondary }]}
           />
-          <Text style={[typography.action, { color: player.isMyTurn ? colors.actionPrimary : colors.textSecondary }]}>
+          <Animated.Text
+            key={turnLabel(player)}
+            entering={STATUS_ENTERING}
+            style={[typography.action, { color: player.isMyTurn ? colors.actionPrimary : colors.textSecondary }]}
+          >
             {turnLabel(player)}
-          </Text>
+          </Animated.Text>
         </View>
         {player.isMyTurn ? (
           <Text

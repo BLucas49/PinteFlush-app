@@ -15,15 +15,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
-const EmptyTab = () => null;
-
 const TABS: { name: keyof MainTabParamList; title: string; icon: IconName; component: React.ComponentType }[] = [
-  {
-    name: 'None',
-    title: 'Accueil',
-    icon: 'home-outline',
-    component: EmptyTab,
-  },
   {
     name: 'Lobby',
     title: 'Jouer',
@@ -58,6 +50,7 @@ const MainTabs = () => {
       initialRouteName="Leaderboard"
       screenOptions={{
         header: renderHeader,
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.actionPrimary,
         tabBarInactiveTintColor: isDark ? colors.textPrimary : colors.accent,
         tabBarStyle: {
