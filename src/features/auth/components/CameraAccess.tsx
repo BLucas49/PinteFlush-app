@@ -41,7 +41,9 @@ const CameraAccess = ({ granted, canAskAgain, onAllow, error }: CameraAccessProp
         </Text>
       </View>
       {granted ? null : (
-        <AppButton onPress={onAllow}>{canAskAgain ? 'Autoriser la caméra' : 'Ouvrir les réglages'}</AppButton>
+        <AppButton variant="secondary" onPress={onAllow}>
+          {canAskAgain ? 'Autoriser la caméra' : 'Ouvrir les réglages'}
+        </AppButton>
       )}
       {error ? <Text style={[typography.caption, { color: colors.danger }]}>{error}</Text> : null}
     </View>

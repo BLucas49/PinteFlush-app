@@ -7,7 +7,7 @@ export const Logo = () => {
 
   return (
     <View style={styles.container_logo}>
-      <Image source={require('../../../assets/images/LogoPinteFlush.png')} />
+      <Image source={require('../../../assets/images/LogoPinteFlush.png')} style={styles.image} />
       <Text style={[styles.title, { color: colors.textPrimary }]}>PinteFlush</Text>
     </View>
   );
@@ -16,12 +16,16 @@ export const Logo = () => {
 const styles = StyleSheet.create({
   container_logo: {
     flexDirection: 'row',
-    gap: 5,
+    gap: 8,
     alignItems: 'center',
   },
+  image: {
+    width: 36,
+    height: 35,
+  },
   title: {
-    fontSize: 32,
-    flexDirection: 'row',
-    fontWeight: 600,
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -0.5,
   },
 });

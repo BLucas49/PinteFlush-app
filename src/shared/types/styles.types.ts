@@ -13,6 +13,7 @@ export type ColorPalette = {
   onAction: string;
   accent: string;
   border: string;
+  placeholder: string;
   danger: string;
   success: string;
   gold: string;

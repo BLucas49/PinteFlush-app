@@ -27,6 +27,8 @@ interface AppInputProps {
   autoComplete?: TextInputProps['autoComplete'];
   /** Message affiché sous le champ (bordure en rouge). */
   error?: string | null;
+  /** Aide affichée sous le champ tant qu'il n'y a pas d'erreur. */
+  hint?: string;
   /** Style du conteneur racine (ex. `{ flex: 1 }` dans une ligne). */
   style?: StyleProp<ViewStyle>;
   /** Ref du TextInput (pour lui donner le focus depuis le champ précédent). */
@@ -51,6 +53,7 @@ export const AppInput = ({
   autoCapitalize,
   autoComplete,
   error,
+  hint,
   style,
   ref,
   returnKeyType,
@@ -62,21 +65,25 @@ export const AppInput = ({
   const { colors, radii, spacing, typography } = useTheme();
   // Un champ mot de passe est masqué par défaut, l'œil permet de l'afficher
   const [hidden, setHidden] = useState(true);
-  const inputStyle = [typography.body, styles.input, multiline && styles.multiline, { color: colors.textPrimary }];
+  const [focused, setFocused] = useState(false);
+  const inputStyle = [styles.input, multiline && styles.multiline, { color: colors.textPrimary }];
+  let borderColor = focused ? colors.actionPrimary : colors.border;
+  if (error) {
+    borderColor = colors.danger;
+  }
   const fieldStyle = [
     styles.field,
     {
-      borderColor: error ? colors.danger : colors.border,
+      borderColor,
       borderRadius: radii.md,
       backgroundColor: colors.surface,
       paddingHorizontal: spacing.compact,
     },
   ];
   const labelStyle = [
-    typography.caption,
-    styles.label,
+    typography.action,
     {
-      color: colors.textSecondary,
+      color: colors.textPrimary,
       marginBottom: spacing.xs,
     },
   ];
@@ -94,7 +101,9 @@ export const AppInput = ({
           value={value}
           onChangeText={setValue}
           placeholder={placeholder}
-          placeholderTextColor={colors.border}
+          placeholderTextColor={colors.placeholder}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           keyboardType={keyboard}
           secureTextEntry={secureTextEntry && hidden}
           autoCapitalize={autoCapitalize}
@@ -119,6 +128,19 @@ export const AppInput = ({
           </Pressable>
         ) : null}
       </View>
+      {!error && hint ? (
+        <Text
+          style={[
+            typography.caption,
+            {
+              color: colors.textSecondary,
+              marginTop: spacing.xs,
+            },
+          ]}
+        >
+          {hint}
+        </Text>
+      ) : null}
       {error && (
         <Text
           style={[
@@ -137,16 +159,16 @@ export const AppInput = ({
 };
 
 const styles = StyleSheet.create({
-  label: { fontWeight: '600' },
   field: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 46,
-    borderWidth: 1,
+    minHeight: 52,
+    borderWidth: 1.5,
   },
   input: {
     flex: 1,
+    fontSize: 16,
     paddingVertical: 12,
   },
   multiline: {
